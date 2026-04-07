@@ -16,6 +16,24 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Applications
+
+### PawGuide — Pet Health Guidance Platform
+- **Location**: `artifacts/pet-health/`
+- **Type**: React + Vite (frontend-only, no backend)
+- **Preview**: `/` (root)
+- **Description**: A pet health consultation demo where users enter their pet's info and symptoms, go through a guided follow-up Q&A, see partial results (possible causes + risk level) for free, then unlock full recommendations via a simulated paywall.
+- **Features**:
+  - Multi-step wizard with animated transitions (framer-motion)
+  - Pet info collection (name, type, symptoms)
+  - Follow-up questions with chat-like UX
+  - Keyword-based symptom categorization (skin, digestive, mobility, respiratory, general)
+  - Risk level assessment (low/medium/high)
+  - Simulated paywall with premium unlock flow
+  - Full recommendation with actionable guidance
+  - All state managed in-memory (no database)
+  - Responsive, mobile-friendly design
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
