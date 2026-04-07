@@ -1,7 +1,7 @@
-export type PetType = "Dog" | "Cat";
-export type Duration = "Just started today" | "A few days" | "More than a week";
-export type Appetite = "Yes, normally" | "Less than usual" | "Not at all";
-export type RiskLevel = "Low" | "Medium" | "High";
+export type PetType = "Perro" | "Gato";
+export type Duration = "Empezó hoy" | "Hace unos días" | "Más de una semana";
+export type Appetite = "Sí, con normalidad" | "Menos de lo habitual" | "No come nada";
+export type RiskLevel = "Bajo" | "Medio" | "Alto";
 
 export interface ConsultationData {
   petName: string;
@@ -23,137 +23,135 @@ export interface Diagnosis {
 
 export function evaluateSymptoms(data: ConsultationData): Diagnosis {
   const text = data.description.toLowerCase();
-  
-  // Determine risk level based on follow up questions
-  let riskLevel: RiskLevel = "Medium";
-  if (data.appetite === "Yes, normally" && data.duration === "Just started today") {
-    riskLevel = "Low";
-  } else if (data.appetite === "Not at all" || data.duration === "More than a week") {
-    riskLevel = "High";
+  const petLabel = data.petType === "Perro" ? "perro" : "gato";
+
+  let riskLevel: RiskLevel = "Medio";
+  if (data.appetite === "Sí, con normalidad" && data.duration === "Empezó hoy") {
+    riskLevel = "Bajo";
+  } else if (data.appetite === "No come nada" || data.duration === "Más de una semana") {
+    riskLevel = "Alto";
   }
 
-  // Keyword matching
-  const hasSkin = ["scratch", "itch", "skin", "fur", "hair", "bite", "chew", "lick", "redness"].some(k => text.includes(k));
-  const hasDigestive = ["vomit", "throw up", "stomach", "eat", "diarrhea", "poop", "puke"].some(k => text.includes(k));
-  const hasMobility = ["limp", "walk", "leg", "paw", "jump", "stiff", "slow"].some(k => text.includes(k));
-  const hasRespiratory = ["cough", "sneeze", "breath", "nose", "pant", "wheeze"].some(k => text.includes(k));
+  const hasSkin = ["rascar", "rasca", "picazón", "piel", "pelo", "pelaje", "morder", "lamer", "rojez", "scratch", "itch", "skin", "fur", "hair"].some(k => text.includes(k));
+  const hasDigestive = ["vomit", "arcada", "estómago", "come", "diarrea", "heces", "stomach", "eat", "diarrhea", "poop"].some(k => text.includes(k));
+  const hasMobility = ["cojea", "camina", "pata", "saltar", "rígido", "lento", "limp", "walk", "leg", "paw", "jump"].some(k => text.includes(k));
+  const hasRespiratory = ["tos", "tose", "estornuda", "respira", "nariz", "jadea", "cough", "sneeze", "breath", "nose"].some(k => text.includes(k));
 
   if (hasSkin) {
     return {
-      category: "Skin & Coat",
+      category: "Piel y pelaje",
       causes: [
-        "Environmental or food allergies",
-        "Fleas, ticks, or other parasites",
-        "Bacterial or yeast skin infection"
+        "Alergias ambientales o alimentarias",
+        "Pulgas, garrapatas u otros parásitos",
+        "Infección bacteriana o por hongos en la piel"
       ],
       riskLevel,
-      explanation: `Based on what you told us, ${data.petName} seems to be experiencing skin irritation. This is very common in ${data.petType.toLowerCase()}s and is usually caused by allergens in the environment or pests.`,
+      explanation: `Según lo que nos contaste, ${data.petName} parece tener irritación en la piel. Es muy común en los ${petLabel}s y suele deberse a alérgenos del entorno o parásitos.`,
       actionableSteps: [
-        "Gently part the fur to check for redness, scabs, or tiny black specks (flea dirt).",
-        "Wipe their paws with a damp cloth after coming inside to remove pollen or irritants.",
-        "Consider an oatmeal-based pet shampoo if they need a bath, but avoid over-bathing."
+        "Separa el pelaje con cuidado para buscar enrojecimiento, costras o pequeños puntos negros (excremento de pulgas).",
+        "Limpia sus patas con un paño húmedo al entrar de la calle para eliminar polen o irritantes.",
+        "Si necesita un baño, considera usar un champú de avena para mascotas; evita bañarlo demasiado seguido."
       ],
       watchFor: [
-        "Hair loss in patches",
-        "Raw, bleeding skin or 'hot spots'",
-        "Intense, non-stop scratching that keeps them awake"
+        "Pérdida de pelo en parches",
+        "Piel en carne viva o sangrando",
+        "Rascado intenso que no le deja dormir"
       ],
-      vetGuidance: "If the scratching breaks the skin, if you notice an unpleasant smell, or if it doesn't improve after a few days, it's time for a vet visit. They may need prescribed medication to break the itch cycle."
+      vetGuidance: "Si el rascado llega a lastimar la piel, notas un olor desagradable o no mejora en unos días, es momento de visitar al veterinario. Puede necesitar medicación para cortar el ciclo de picazón."
     };
   }
 
   if (hasDigestive) {
     return {
-      category: "Digestive System",
+      category: "Sistema digestivo",
       causes: [
-        "Dietary indiscretion (ate something they shouldn't have)",
-        "Sudden change in food or treats",
-        "Mild gastrointestinal infection"
+        "Comió algo que no debía",
+        "Cambio repentino de alimento o premios",
+        "Infección gastrointestinal leve"
       ],
       riskLevel,
-      explanation: `It sounds like ${data.petName}'s tummy is upset. Mild digestive issues happen occasionally when a ${data.petType.toLowerCase()} eats something unusual or experiences stress.`,
+      explanation: `Parece que ${data.petName} tiene el estómago revuelto. Los problemas digestivos leves ocurren cuando un ${petLabel} come algo inusual o pasa por un momento de estrés.`,
       actionableSteps: [
-        "Ensure they have access to fresh, clean water to prevent dehydration.",
-        "Consider a bland diet (like boiled plain chicken and white rice) for the next meal or two.",
-        "Allow them to rest in a quiet, comfortable space."
+        "Asegúrate de que tenga acceso a agua fresca y limpia en todo momento para evitar la deshidratación.",
+        "Considera ofrecerle una dieta blanda (como pollo hervido sin sal y arroz blanco) en la próxima comida.",
+        "Deja que descanse en un lugar tranquilo y cómodo."
       ],
       watchFor: [
-        "Repeated episodes of vomiting within a few hours",
-        "Lethargy or extreme weakness",
-        "Blood in vomit or stool"
+        "Episodios repetidos de vómito en pocas horas",
+        "Letargo o debilidad extrema",
+        "Sangre en el vómito o en las heces"
       ],
-      vetGuidance: "A vet visit is necessary if the symptoms continue for more than 24 hours, if they can't keep water down, or if they seem unusually weak and unresponsive."
+      vetGuidance: "Es necesario ir al veterinario si los síntomas persisten más de 24 horas, si no puede retener agua o si se nota inusualmente débil y sin reacción."
     };
   }
 
   if (hasMobility) {
     return {
-      category: "Mobility & Joints",
+      category: "Movilidad y articulaciones",
       causes: [
-        "Muscle strain or soft tissue sprain",
-        "Arthritis or joint inflammation",
-        "A thorn, burr, or minor paw pad injury"
+        "Distensión muscular o esguince de tejido blando",
+        "Artritis o inflamación articular",
+        "Una espina, burra u herida leve en la almohadilla"
       ],
       riskLevel,
-      explanation: `${data.petName} seems to be having trouble moving comfortably. Just like us, ${data.petType.toLowerCase()}s can overexert themselves or step on something sharp.`,
+      explanation: `${data.petName} parece tener dificultades para moverse con comodidad. Al igual que nosotros, los ${petLabel}s pueden sobreesforzarse o pisar algo punzante.`,
       actionableSteps: [
-        "Carefully inspect their paws and between their toes for any thorns, cuts, or debris.",
-        "Restrict their activity for a day or two. Keep walks short and avoid jumping.",
-        "Provide a soft, supportive bed in an easily accessible area."
+        "Revisa con cuidado sus patas y entre los dedos en busca de espinas, cortes o suciedad.",
+        "Limita su actividad uno o dos días. Mantén los paseos cortos y evita que salte.",
+        "Proporciona una cama suave y accesible para que descanse bien."
       ],
       watchFor: [
-        "Swelling around a specific joint or paw",
-        "Refusal to put any weight on the limb",
-        "Crying or flinching when the area is gently touched"
+        "Hinchazón alrededor de una articulación o pata",
+        "Negarse completamente a apoyar la extremidad",
+        "Llorar o encogerse al tocar suavemente la zona"
       ],
-      vetGuidance: "If they won't put any weight on the leg at all, or if the limp doesn't improve after 24-48 hours of rest, a vet should examine them and possibly take x-rays."
+      vetGuidance: "Si no apoya nada el miembro, o si la cojera no mejora después de 24 a 48 horas de reposo, un veterinario debe examinarlo y posiblemente tomar radiografías."
     };
   }
 
   if (hasRespiratory) {
     return {
-      category: "Respiratory",
+      category: "Sistema respiratorio",
       causes: [
-        "Mild upper respiratory infection",
-        "Environmental irritants (dust, smoke, strong scents)",
-        "Seasonal allergies"
+        "Infección respiratoria leve",
+        "Irritantes ambientales (polvo, humo, aromas fuertes)",
+        "Alergias estacionales"
       ],
       riskLevel,
-      explanation: `We noticed you mentioned respiratory signs. This can happen if ${data.petName} inhaled something irritating, or they might have caught a mild 'cold'.`,
+      explanation: `Notamos que mencionaste síntomas respiratorios. Esto puede ocurrir si ${data.petName} inhaló algo irritante o si contrajo un resfriado leve.`,
       actionableSteps: [
-        "Keep the air in your home clean. Avoid using strong perfumes, air fresheners, or smoking indoors.",
-        "Wipe any discharge from their nose or eyes with a warm, damp cloth.",
-        "Ensure they are resting in a well-ventilated, comfortable area."
+        "Mantén el aire de tu hogar limpio. Evita usar perfumes fuertes, ambientadores o fumar en casa.",
+        "Limpia cualquier secreción de la nariz o los ojos con un paño húmedo y tibio.",
+        "Asegúrate de que descanse en un área ventilada y cómoda."
       ],
       watchFor: [
-        "Difficulty breathing or very rapid breathing",
-        "Blue or pale gums/tongue",
-        "Thick, discolored discharge from the nose"
+        "Dificultad para respirar o respiración muy acelerada",
+        "Encías o lengua azuladas o pálidas",
+        "Secreción espesa y de color extraño por la nariz"
       ],
-      vetGuidance: "Breathing difficulties should always be taken seriously. If they seem to be struggling for air, panting excessively while resting, or coughing continuously, please see a vet right away."
+      vetGuidance: "Las dificultades respiratorias siempre deben tomarse en serio. Si parece que le cuesta respirar, jadea en reposo o tose sin parar, acude al veterinario de inmediato."
     };
   }
 
-  // Default fallback
   return {
-    category: "General Wellness",
+    category: "Bienestar general",
     causes: [
-        "Mild stress or environmental change",
-        "Minor passing illness",
-        "Normal behavioral fluctuation"
+      "Estrés leve o cambio en el entorno",
+      "Malestar pasajero",
+      "Fluctuación conductual normal"
     ],
     riskLevel,
-    explanation: `Based on your description, ${data.petName}'s symptoms seem generalized. Sometimes a ${data.petType.toLowerCase()} can feel a bit under the weather due to minor changes in routine or passing bugs.`,
+    explanation: `Según tu descripción, los síntomas de ${data.petName} parecen generales. A veces un ${petLabel} puede sentirse un poco decaído por pequeños cambios en su rutina o por algún malestar pasajero.`,
     actionableSteps: [
-        "Keep a close eye on their behavior over the next 24 hours.",
-        "Make sure they are resting comfortably in a warm, quiet spot.",
-        "Offer their favorite high-value treat to see if it sparks interest."
+      "Obsérvalo de cerca durante las próximas 24 horas.",
+      "Asegúrate de que descanse en un lugar cálido, tranquilo y cómodo.",
+      "Ofrécele su premio favorito para ver si muestra interés."
     ],
     watchFor: [
-        "Any new symptoms developing",
-        "A sudden decrease in energy levels",
-        "Complete refusal to eat or drink for 24 hours"
+      "Cualquier síntoma nuevo que aparezca",
+      "Una caída repentina en sus niveles de energía",
+      "Rechazo total a comer o beber durante 24 horas"
     ],
-    vetGuidance: "Trust your instincts. You know ${data.petName} best. If they continue to seem 'off' or if any specific new symptoms appear, it's always safest to consult your veterinarian."
+    vetGuidance: `Confía en tu instinto. Tú conoces a ${data.petName} mejor que nadie. Si sigue sin estar bien o aparece algún síntoma nuevo concreto, siempre es más seguro consultar con el veterinario.`
   };
 }
