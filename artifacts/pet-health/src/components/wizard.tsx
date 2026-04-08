@@ -9,7 +9,8 @@ import {
   Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle,
   Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope,
   Clock, CalendarDays, AlertTriangle, Utensils, TrendingDown, Ban,
-  SkipForward, Activity, ChevronRight, Download, Share2, Star, MessageCircle
+  SkipForward, Activity, ChevronRight, Download, Star, MessageCircle,
+  ExternalLink, RefreshCw, History, Mail
 } from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
@@ -341,6 +342,57 @@ function AnalyzingScreen({ petName, breedName }: { petName?: string; breedName?:
   );
 }
 
+/* ── Consultation history helpers ──────────────────────── */
+const HISTORY_KEY = "pawguide_history";
+const EMAIL_KEY   = "pawguide_emails";
+
+interface ConsultationRecord {
+  id: string;
+  petName: string;
+  petType: string;
+  breed?: string;
+  category: string;
+  riskLevel: "Bajo" | "Medio" | "Alto";
+  date: string;
+  symptoms: string;
+}
+
+function getHistory(): ConsultationRecord[] {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]"); }
+  catch { return []; }
+}
+
+function saveConsultationToHistory(data: Partial<ConsultationData>, diagnosis: Diagnosis) {
+  try {
+    const history = getHistory();
+    const record: ConsultationRecord = {
+      id: Date.now().toString(),
+      petName: data.petName ?? "",
+      petType: data.petType ?? "Perro",
+      breed: data.breed,
+      category: diagnosis.category,
+      riskLevel: diagnosis.riskLevel,
+      date: new Date().toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }),
+      symptoms: (data.description ?? "").slice(0, 65) + ((data.description?.length ?? 0) > 65 ? "…" : ""),
+    };
+    const updated = [record, ...history.filter((h) => h.petName !== record.petName || h.category !== record.category)].slice(0, 4);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  } catch { /* ignore */ }
+}
+
+function saveEmail(email: string) {
+  try {
+    const emails: string[] = JSON.parse(localStorage.getItem(EMAIL_KEY) ?? "[]");
+    if (!emails.includes(email)) localStorage.setItem(EMAIL_KEY, JSON.stringify([email, ...emails].slice(0, 30)));
+  } catch { /* ignore */ }
+}
+
+const RISK_COLORS: Record<string, string> = {
+  Bajo:  "bg-emerald-100 text-emerald-700 border-emerald-200",
+  Medio: "bg-amber-100   text-amber-700   border-amber-200",
+  Alto:  "bg-rose-100    text-rose-700    border-rose-200",
+};
+
 /* ── Duration config (with icons) ───────────────────────── */
 const DURATION_OPTIONS: { value: Duration; icon: React.ReactNode; color: string; bg: string }[] = [
   { value: "Empezó hoy",          icon: <Clock         className="w-5 h-5" />, color: "text-emerald-600", bg: "bg-emerald-50" },
@@ -531,6 +583,17 @@ export function Wizard() {
   const [followUpQ, setFollowUpQ] = useState<FollowUpQuestion | null>(null);
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [userRating, setUserRating] = useState(0);
+  const [capturedEmail, setCapturedEmail] = useState("");
+  const [consultHistory, setConsultHistory] = useState<ConsultationRecord[]>(() => getHistory());
+
+  // Save consultation to history when full plan is reached
+  useEffect(() => {
+    if (step === 7 && diagnosis) {
+      saveConsultationToHistory(data, diagnosis);
+      if (capturedEmail) saveEmail(capturedEmail);
+      setConsultHistory(getHistory());
+    }
+  }, [step]);
 
   const staticDiagnosis = data.description && data.appetite && data.duration
     ? evaluateSymptoms(data as ConsultationData)
@@ -636,6 +699,8 @@ export function Wizard() {
     setFollowUpQ(null);
     setFollowUpLoading(false);
     setUserRating(0);
+    setCapturedEmail("");
+    setConsultHistory(getHistory());
   };
 
   /* ══════════════════════════════════════════════════════
@@ -656,6 +721,50 @@ export function Wizard() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
           >
+            {/* ── Consultation history ── */}
+            <AnimatePresence>
+              {consultHistory.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="mb-6"
+                >
+                  <div className="flex items-center gap-2 mb-2.5 px-1">
+                    <History className="w-3.5 h-3.5 text-muted-foreground/60" />
+                    <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-widest">Consultas anteriores</p>
+                  </div>
+                  <div className="space-y-2">
+                    {consultHistory.map((rec) => (
+                      <motion.div
+                        key={rec.id}
+                        layout
+                        className="flex items-center justify-between gap-3 bg-muted/30 border border-border/30 rounded-2xl px-4 py-3"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <p className="text-sm font-semibold text-foreground truncate">{rec.petName}</p>
+                            {rec.breed && <span className="text-[10px] text-muted-foreground/60">· {rec.breed}</span>}
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${RISK_COLORS[rec.riskLevel] ?? ""}`}>
+                              {rec.riskLevel}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground truncate">{rec.category} · {rec.date}</p>
+                        </div>
+                        <button
+                          onClick={() => setData({ petType: rec.petType as "Perro" | "Gato" | "Otro", petName: rec.petName, breed: rec.breed })}
+                          className="shrink-0 text-[11px] font-semibold text-primary hover:text-primary/80 transition-colors px-2 py-1 rounded-lg hover:bg-primary/5"
+                        >
+                          Usar perfil
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="text-center mb-10">
               <motion.div
                 className="inline-flex items-center justify-center p-4 bg-secondary/60 rounded-3xl mb-5 shadow-sm"
@@ -1096,6 +1205,20 @@ export function Wizard() {
                       ))}
                     </div>
 
+                    {/* Email capture */}
+                    <div className="space-y-1.5 text-left">
+                      <label className="text-xs text-muted-foreground flex items-center gap-1.5">
+                        <Mail className="w-3 h-3" /> Recibe el plan también por correo <span className="opacity-60">(opcional)</span>
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="tucorreo@gmail.com"
+                        value={capturedEmail}
+                        onChange={(e) => setCapturedEmail(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-border/40 bg-muted/30 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-background transition-all"
+                      />
+                    </div>
+
                     <Button
                       data-testid="button-unlock"
                       onClick={handleUnlock}
@@ -1227,6 +1350,15 @@ export function Wizard() {
                           <MapPin className="w-3 h-3" />
                           {product.where}
                         </p>
+                        <a
+                          href={`https://listado.mercadolibre.com.pe/${encodeURIComponent(product.name.toLowerCase().replace(/\s+/g, "-"))}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-yellow-700 hover:text-yellow-800 hover:underline transition-colors"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          Ver en MercadoLibre Perú
+                        </a>
                       </div>
                     </motion.div>
                   ))}
@@ -1358,8 +1490,29 @@ export function Wizard() {
               )}
             </motion.div>
 
+            {/* Follow-up button */}
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0 }} className="pt-2">
+              <button
+                onClick={() => {
+                  const prev = { petType: data.petType, petName: data.petName, breed: data.breed };
+                  setData(prev);
+                  setAiDiagnosis(null);
+                  setFollowUpQ(null);
+                  setBreedInfo(null);
+                  setUserRating(0);
+                  setCapturedEmail("");
+                  setIsAnalyzing(false);
+                  setStep(1);
+                }}
+                className="w-full flex items-center justify-center gap-2 h-11 rounded-2xl border border-primary/30 bg-primary/5 text-sm font-semibold text-primary hover:bg-primary/10 transition-all hover:-translate-y-0.5"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Consulta de seguimiento para {data.petName || "mi mascota"}
+              </button>
+            </motion.div>
+
             {/* Reset button */}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95 }} className="pt-1 text-center">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }} className="pt-1 text-center">
               <Button data-testid="button-reset" variant="ghost" onClick={reset} className="text-muted-foreground hover:text-foreground text-sm">
                 Iniciar una nueva consulta
               </Button>

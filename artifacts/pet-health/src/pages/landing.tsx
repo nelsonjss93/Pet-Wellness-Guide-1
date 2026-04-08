@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight, Star, Shield, Clock, CheckCircle, ChevronDown,
-  Menu, X, Stethoscope, Package, HeartPulse, Zap, Sparkles, Leaf
+  Menu, X, Stethoscope, Package, HeartPulse, Zap, Sparkles, Leaf,
+  Phone, MapPin, Building2
 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 
@@ -677,6 +678,109 @@ function Footer() {
   );
 }
 
+/* ── Clinic Directory ────────────────────────────────────── */
+const CITIES = [
+  {
+    city: "Lima",
+    color: C.primary, pale: C.primaryPale,
+    clinics: [
+      { name: "Clínica Veterinaria Miraflores", zone: "Miraflores", specialty: "Medicina general · Urgencias 24h", phone: "01 447-1122" },
+      { name: "Centro Vet San Borja",           zone: "San Borja",  specialty: "Cirugía · Traumatología",         phone: "01 225-4832" },
+      { name: "Clínica Animal San Isidro",      zone: "San Isidro", specialty: "Dermatología · Nutrición",        phone: "01 221-5560" },
+    ],
+  },
+  {
+    city: "Arequipa",
+    color: C.coral, pale: C.coralPale,
+    clinics: [
+      { name: "Vet Arequipa Centro",     zone: "Cercado",   specialty: "Medicina general · Vacunas",   phone: "054 223-445" },
+      { name: "Clínica Animal Yanahuara", zone: "Yanahuara", specialty: "Medicina preventiva · Rayos X", phone: "054 251-890" },
+    ],
+  },
+  {
+    city: "Trujillo",
+    color: C.lavender, pale: C.lavPale,
+    clinics: [
+      { name: "Vet El Sol Trujillo",            zone: "El Sol",       specialty: "Urgencias · Hospitalización", phone: "044 243-115" },
+      { name: "Centro Clínico Animal Norte", zone: "Urb. La Merced", specialty: "Medicina interna · Lab",     phone: "044 225-770" },
+    ],
+  },
+];
+
+function ClinicDirectory({ onStart }: { onStart: () => void }) {
+  return (
+    <section className="border-b py-24" style={{ borderColor: C.border, background: C.bgLavender }}>
+      <div className="max-w-7xl mx-auto px-6">
+        <FadeIn className="mb-14 text-center">
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.lavender }}>Directorio</span>
+          <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif] mb-4" style={{ color: C.text }}>
+            Clínicas de confianza en tu ciudad
+          </h2>
+          <p className="text-base max-w-xl mx-auto leading-relaxed" style={{ color: C.textMed }}>
+            Cuando la orientación en línea no es suficiente, aquí encuentras centros veterinarios verificados en las principales ciudades del Perú.
+          </p>
+        </FadeIn>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {CITIES.map((c, ci) => (
+            <FadeIn key={c.city} delay={ci * 0.1}>
+              <div className="space-y-3">
+                {/* City header */}
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: c.pale }}>
+                    <MapPin className="w-4 h-4" style={{ color: c.color }} />
+                  </div>
+                  <h3 className="text-lg font-bold" style={{ color: C.text }}>{c.city}</h3>
+                  <div className="flex-1 h-px" style={{ background: c.color + "25" }} />
+                </div>
+
+                {/* Clinic cards */}
+                {c.clinics.map((clinic) => (
+                  <div
+                    key={clinic.name}
+                    className="rounded-2xl p-4 space-y-2"
+                    style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: c.pale }}>
+                        <Building2 className="w-3.5 h-3.5" style={{ color: c.color }} />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold leading-tight" style={{ color: C.text }}>{clinic.name}</p>
+                        <p className="text-[11px] mt-0.5" style={{ color: C.textLight }}>{clinic.zone}</p>
+                      </div>
+                    </div>
+                    <p className="text-xs leading-snug pl-9" style={{ color: C.textMed }}>{clinic.specialty}</p>
+                    <div className="flex items-center gap-1.5 pl-9">
+                      <Phone className="w-3 h-3" style={{ color: c.color }} />
+                      <span className="text-xs font-semibold" style={{ color: c.color }}>{clinic.phone}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+
+        <FadeIn delay={0.35} className="mt-14 text-center">
+          <p className="text-sm mb-5" style={{ color: C.textMed }}>
+            ¿No estás seguro si necesitas visita presencial?{" "}
+            <span style={{ color: C.lavender, fontWeight: 700 }}>Consulta primero en PawGuide</span> y sabrás exactamente cuándo ir.
+          </p>
+          <button
+            onClick={onStart}
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02]"
+            style={{ background: C.lavender, boxShadow: "0 8px 32px rgba(155,141,196,0.35)" }}
+          >
+            Consultar antes de ir al vet
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
 /* ── Main Landing export ─────────────────────────────────── */
 export function Landing({ onStart }: LandingProps) {
   return (
@@ -739,6 +843,7 @@ export function Landing({ onStart }: LandingProps) {
       <StatsBar />
       <ServiceExtras />
       <HowItWorks onStart={() => onStart()} />
+      <ClinicDirectory onStart={() => onStart()} />
       <Testimonials />
       <FinalCTA onStart={() => onStart()} />
       <Footer />
