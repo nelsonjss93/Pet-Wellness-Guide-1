@@ -130,107 +130,166 @@ const CATEGORIES = [
 function Hero({ onStart }: { onStart: (cat: string) => void }) {
   return (
     <section
-      className="relative min-h-screen flex flex-col justify-end pt-16 pb-0"
+      className="relative flex"
       style={{
-        background: `linear-gradient(135deg, ${C.bgMint} 0%, ${C.bg} 50%, ${C.bgPeach} 100%)`,
+        height: "100dvh",
+        paddingTop: "64px", // nav height
+        background: `linear-gradient(150deg, ${C.bgMint} 0%, ${C.bg} 60%, ${C.bgPeach} 100%)`,
       }}
     >
-      {/* Soft blobs */}
+      {/* Ambient blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full opacity-40"
-          style={{ background: `radial-gradient(ellipse, ${C.coralPale}, transparent 70%)`, filter: "blur(60px)" }} />
-        <div className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full opacity-50"
+        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-30"
+          style={{ background: `radial-gradient(ellipse, ${C.coralPale}, transparent 70%)`, filter: "blur(80px)" }} />
+        <div className="absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full opacity-40"
           style={{ background: `radial-gradient(ellipse, ${C.primaryPale}, transparent 70%)`, filter: "blur(60px)" }} />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pb-0 w-full">
-        {/* Stars */}
-        <FadeIn delay={0.1}>
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex">
-              {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5" style={{ fill: C.amber, color: C.amber }} />)}
-            </div>
-            <span className="text-sm font-medium" style={{ color: C.textMed }}>Más de 8,000 dueños en Perú</span>
+      {/* ─── Left column: text ─────────────────────────────── */}
+      <div className="relative z-10 flex flex-col justify-center px-8 md:px-14 w-full md:w-[45%] shrink-0">
+        {/* Stars badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex items-center gap-2 mb-5"
+        >
+          <div className="flex">
+            {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5" style={{ fill: C.amber, color: C.amber }} />)}
           </div>
-        </FadeIn>
+          <span className="text-sm font-medium" style={{ color: C.textMed }}>+8,000 dueños en Perú y LatAm</span>
+        </motion.div>
 
         {/* Headline */}
-        <FadeIn delay={0.15}>
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-['DM_Serif_Display',serif] leading-[0.92] tracking-tight mb-6 max-w-4xl" style={{ color: C.text }}>
-            Salud veterinaria,<br />
-            <span style={{ color: C.primary }}>redefinida</span><br />
-            para tu mascota.
-          </h1>
-        </FadeIn>
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="font-['DM_Serif_Display',serif] leading-[0.9] tracking-tight mb-5"
+          style={{ fontSize: "clamp(2.6rem, 4.5vw, 4.2rem)", color: C.text }}
+        >
+          Salud veterinaria,<br />
+          <span style={{ color: C.primary }}>redefinida</span><br />
+          para tu mascota.
+        </motion.h1>
 
-        <FadeIn delay={0.22}>
-          <p className="text-lg md:text-xl mb-10 max-w-xl leading-relaxed" style={{ color: C.textMed }}>
-            Orientación veterinaria profesional en línea — directa, sin salas de espera, guiada por IA y revisada por veterinarios certificados.
-          </p>
-        </FadeIn>
+        {/* Subheadline */}
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.26 }}
+          className="text-base leading-relaxed mb-7 max-w-sm"
+          style={{ color: C.textMed }}
+        >
+          Orientación veterinaria online — directa, sin filas, guiada por IA y revisada por veterinarios certificados en Perú.
+        </motion.p>
 
-        <FadeIn delay={0.28}>
-          <div className="flex items-center gap-4 flex-wrap mb-14">
-            <button
-              onClick={() => onStart("")}
-              className="flex items-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
-              style={{ background: C.primary, boxShadow: "0 8px 32px rgba(74,155,95,0.35)" }}
-            >
-              Iniciar consulta gratis
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <span className="text-sm" style={{ color: C.textLight }}>Sin registro · Sin tarjeta</span>
-          </div>
-        </FadeIn>
+        {/* CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.32 }}
+          className="flex items-center gap-3 flex-wrap"
+        >
+          <button
+            onClick={() => onStart("")}
+            className="flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white transition-all hover:scale-[1.03] active:scale-[0.97]"
+            style={{ background: C.primary, boxShadow: "0 8px 28px rgba(74,155,95,0.38)" }}
+          >
+            Iniciar consulta gratis
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <span className="text-xs" style={{ color: C.textLight }}>Sin registro · Sin tarjeta</span>
+        </motion.div>
 
-        {/* Category cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {CATEGORIES.map((cat, i) => (
-            <FadeIn key={cat.id} delay={0.32 + i * 0.07}>
-              <button
-                onClick={() => onStart(cat.id)}
-                className="group relative overflow-hidden rounded-2xl text-left transition-all hover:scale-[1.02]"
-                style={{ height: "300px", boxShadow: C.shadow }}
+        {/* Scroll hint (desktop) */}
+        <motion.div
+          className="hidden md:flex items-center gap-2 mt-10"
+          animate={{ y: [0, 5, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        >
+          <ChevronDown className="w-4 h-4" style={{ color: C.textLight }} />
+          <span className="text-xs" style={{ color: C.textLight }}>Conoce todos los servicios</span>
+        </motion.div>
+      </div>
+
+      {/* ─── Right column: 2x2 photo grid ──────────────────── */}
+      <div className="hidden md:grid grid-cols-2 gap-2.5 flex-1 p-2.5 pl-0">
+        {CATEGORIES.map((cat, i) => (
+          <motion.button
+            key={cat.id}
+            onClick={() => onStart(cat.id)}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.28 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="group relative overflow-hidden text-left"
+            style={{
+              borderRadius: i === 0 ? "20px 8px 8px 8px" : i === 1 ? "8px 20px 8px 8px" : i === 2 ? "8px 8px 8px 20px" : "8px 8px 20px 8px",
+              boxShadow: C.shadow,
+            }}
+          >
+            {/* Photo */}
+            <img
+              src={cat.image}
+              alt={cat.label}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            {/* Gradient overlay */}
+            <div
+              className="absolute inset-0 transition-opacity duration-300"
+              style={{ background: "linear-gradient(to top, rgba(10,25,15,0.80) 0%, rgba(10,25,15,0.1) 50%, transparent 100%)" }}
+            />
+            {/* Hover tint */}
+            <div
+              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              style={{ background: `${cat.accent}18` }}
+            />
+
+            {/* Tag pill */}
+            <div className="absolute top-3.5 left-3.5">
+              <span
+                className="text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm"
+                style={{ background: cat.accentPale, color: cat.accent }}
               >
-                <img
-                  src={cat.image}
-                  alt={cat.label}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {/* Light gradient overlay */}
-                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(26,43,29,0.72) 0%, rgba(26,43,29,0.05) 55%, transparent 100%)" }} />
+                {cat.tag}
+              </span>
+            </div>
 
-                {/* Tag */}
-                <div className="absolute top-3 left-3">
-                  <span
-                    className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                    style={{ background: cat.accentPale, color: cat.accent }}
-                  >
-                    {cat.tag}
-                  </span>
-                </div>
+            {/* Arrow on hover */}
+            <motion.div
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center"
+              style={{ background: "rgba(255,255,255,0.9)" }}
+              initial={{ opacity: 0, scale: 0.7 }}
+              whileHover={{ opacity: 1, scale: 1 }}
+            >
+              <ArrowRight className="w-3.5 h-3.5" style={{ color: cat.accent }} />
+            </motion.div>
 
-                {/* Text */}
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="text-white font-semibold text-sm leading-tight mb-0.5">{cat.label}</p>
-                  <p className="text-white/65 text-xs">{cat.description}</p>
-                </div>
+            {/* Bottom text */}
+            <div className="absolute bottom-0 left-0 right-0 p-4">
+              <p className="text-white font-semibold text-sm leading-tight mb-0.5">{cat.label}</p>
+              <p className="text-white/60 text-xs">{cat.description}</p>
+            </div>
+          </motion.button>
+        ))}
+      </div>
 
-                {/* Arrow */}
-                <div className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-white/90">
-                  <ArrowRight className="w-3 h-3" style={{ color: cat.accent }} />
-                </div>
-              </button>
-            </FadeIn>
-          ))}
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="flex justify-center py-10">
-          <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8 }}>
-            <ChevronDown className="w-5 h-5" style={{ color: C.textLight }} />
-          </motion.div>
-        </div>
+      {/* ─── Mobile: cards below text ──────────────────────── */}
+      <div className="md:hidden absolute bottom-0 left-0 right-0 grid grid-cols-2 gap-2 p-3">
+        {CATEGORIES.map((cat, i) => (
+          <button
+            key={cat.id}
+            onClick={() => onStart(cat.id)}
+            className="group relative overflow-hidden rounded-xl text-left"
+            style={{ height: "130px" }}
+          >
+            <img src={cat.image} alt={cat.label} className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,25,15,0.78) 0%, transparent 100%)" }} />
+            <div className="absolute bottom-0 p-3">
+              <p className="text-white font-semibold text-xs">{cat.label}</p>
+            </div>
+          </button>
+        ))}
       </div>
     </section>
   );
