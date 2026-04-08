@@ -1441,13 +1441,13 @@ export function Wizard() {
                           {product.where}
                         </p>
                         <a
-                          href={`https://www.mercadolibre.com/jm/search?as_word=${encodeURIComponent(product.name)}`}
+                          href={`https://www.google.com/search?q=${encodeURIComponent(product.name + " mercadolibre")}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-yellow-700 hover:text-yellow-800 hover:underline transition-colors"
                         >
                           <ExternalLink className="w-3 h-3" />
-                          Ver en MercadoLibre Perú
+                          Buscar en MercadoLibre
                         </a>
                       </div>
                     </motion.div>
