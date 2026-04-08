@@ -5,7 +5,12 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Card, CardContent } from "./ui/card";
 import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis, RecommendedProduct } from "../lib/consultation-logic";
-import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope, Loader2 } from "lucide-react";
+import {
+  Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle,
+  Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope, Loader2,
+  Clock, CalendarDays, AlertTriangle, Utensils, TrendingDown, Ban,
+  SkipForward, Activity, ChevronRight
+} from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
 /* ── Breed info types ───────────────────────────────────── */
@@ -14,9 +19,33 @@ interface BreedInfo {
   pros: string[];
   cons: string[];
   healthNote: string;
+  commonConditions?: { name: string; pct: number }[];
+  lifespan?: string;
+  tip?: string;
 }
 
-/* ── Breed summary card ─────────────────────────────────── */
+interface FollowUpQuestion {
+  question: string;
+  options: string[];
+}
+
+/* ── Popular breeds ─────────────────────────────────────── */
+const POPULAR_BREEDS: Record<string, string[]> = {
+  Perro: ["Golden Retriever", "Labrador", "Chihuahua", "Rottweiler", "Mestizo", "Shih Tzu", "Beagle", "Poodle"],
+  Gato:  ["Mestizo", "Siamés", "Persa", "Maine Coon", "Ragdoll", "Bengalí"],
+};
+
+/* ── Fun facts para pantalla de carga ──────────────────── */
+const FUN_FACTS = [
+  "Los perros pueden detectar cambios en la presión barométrica antes de una tormenta.",
+  "Los gatos pasan el 70% de su vida durmiendo — ¡son campeones del descanso!",
+  "El oído de un perro puede captar frecuencias cuatro veces más altas que el humano.",
+  "Los gatos ronronean a 25–50 Hz, una frecuencia que ayuda a sanar huesos y tejidos.",
+  "Los perros pueden reconocer más de 250 palabras distintas.",
+  "Los gatos tienen 32 músculos en cada oreja para orientarlas con precisión.",
+];
+
+/* ── Breed summary card (Step 1) ────────────────────────── */
 function BreedCard({ info }: { info: BreedInfo }) {
   return (
     <motion.div
@@ -52,6 +81,64 @@ function BreedCard({ info }: { info: BreedInfo }) {
           <Stethoscope className="w-3.5 h-3.5 text-primary/70 mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-snug">{info.healthNote}</p>
         </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ── Breed health profile card (Results) ────────────────── */
+function BreedHealthProfile({ info }: { info: BreedInfo }) {
+  const conditions = info.commonConditions ?? [];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="rounded-2xl border border-lavender-200 bg-gradient-to-br from-violet-50/60 to-indigo-50/40 overflow-hidden"
+      style={{ borderColor: "#c4b5fd55" }}
+    >
+      <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: "#c4b5fd33", background: "#7c3aed0a" }}>
+        <div className="flex items-center gap-2">
+          <Activity className="w-4 h-4" style={{ color: "#7c3aed" }} />
+          <p className="text-xs font-bold tracking-wide uppercase" style={{ color: "#6d28d9" }}>
+            Perfil de salud · {info.name}
+          </p>
+        </div>
+        {info.lifespan && (
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#7c3aed15", color: "#6d28d9" }}>
+            Vida: {info.lifespan}
+          </span>
+        )}
+      </div>
+      <div className="p-4 space-y-3">
+        {conditions.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em]">Condiciones más frecuentes en la raza</p>
+            {conditions.map((c, i) => (
+              <div key={i} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-foreground/80 font-medium">{c.name}</span>
+                  <span className="text-muted-foreground font-semibold">{c.pct}%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/70 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${c.pct}%` }}
+                    transition={{ duration: 0.9, ease: "easeOut", delay: 0.1 + i * 0.15 }}
+                    className="h-full rounded-full"
+                    style={{ background: i === 0 ? "#7c3aed" : i === 1 ? "#a78bfa" : "#c4b5fd" }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {info.tip && (
+          <div className="flex items-start gap-2 bg-white/60 rounded-xl px-3 py-2.5 mt-1">
+            <Sparkles className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: "#7c3aed" }} />
+            <p className="text-xs text-muted-foreground leading-snug">{info.tip}</p>
+          </div>
+        )}
       </div>
     </motion.div>
   );
@@ -133,10 +220,11 @@ function RiskMeter({ level }: { level: "Bajo" | "Medio" | "Alto" }) {
 const STEP_LABELS = ["Mascota", "Preguntas", "Resultados", "Plan"];
 
 function ProgressBar({ step }: { step: number }) {
-  let logical = step;
-  if (step === 2 || step === 3) logical = 2;
-  if (step === 4 || step === 5) logical = 3;
-  if (step === 6) logical = 4;
+  let logical = 1;
+  if (step === 1) logical = 1;
+  if (step === 2 || step === 3 || step === 4) logical = 2;
+  if (step === 5 || step === 6) logical = 3;
+  if (step === 7) logical = 4;
 
   return (
     <div className="mb-10 flex items-center justify-center gap-0">
@@ -183,19 +271,20 @@ const PET_OPTIONS = [
   { type: "Otro"  as const, icon: <FaPaw  className="w-7 h-7" />, label: "Otro"  },
 ];
 
-/* ── AI loading screen ──────────────────────────────────── */
+/* ── Analyzing screen ───────────────────────────────────── */
 const ANALYSIS_PHRASES = [
-  "Analizando los síntomas...",
+  "Evaluando los síntomas reportados...",
   "Consultando nuestra base de conocimientos...",
-  "Evaluando nivel de riesgo...",
-  "Preparando tu recomendación...",
+  "Determinando nivel de riesgo...",
+  "Preparando tu orientación personalizada...",
 ];
 
-function AnalyzingScreen() {
+function AnalyzingScreen({ petName, breedName }: { petName?: string; breedName?: string }) {
   const [phraseIdx, setPhraseIdx] = useState(0);
+  const [factIdx] = useState(() => Math.floor(Math.random() * FUN_FACTS.length));
 
   useEffect(() => {
-    const t = setInterval(() => setPhraseIdx((i) => (i + 1) % ANALYSIS_PHRASES.length), 1400);
+    const t = setInterval(() => setPhraseIdx((i) => (i + 1) % ANALYSIS_PHRASES.length), 1500);
     return () => clearInterval(t);
   }, []);
 
@@ -205,7 +294,7 @@ function AnalyzingScreen() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex flex-col items-center justify-center py-24 gap-8"
+      className="flex flex-col items-center justify-center py-20 gap-8"
     >
       <div className="relative">
         <motion.div
@@ -217,7 +306,7 @@ function AnalyzingScreen() {
           <Heart className="w-7 h-7 text-primary" strokeWidth={1.5} />
         </div>
       </div>
-      <div className="text-center space-y-2">
+      <div className="text-center space-y-2 max-w-xs">
         <AnimatePresence mode="wait">
           <motion.p
             key={phraseIdx}
@@ -230,13 +319,45 @@ function AnalyzingScreen() {
             {ANALYSIS_PHRASES[phraseIdx]}
           </motion.p>
         </AnimatePresence>
-        <p className="text-muted-foreground text-sm">Esto tomará solo unos segundos</p>
+        {petName && (
+          <p className="text-muted-foreground text-sm">
+            Analizando el caso de <span className="font-semibold text-foreground">{petName}</span>
+            {breedName ? ` (${breedName})` : ""}…
+          </p>
+        )}
       </div>
+      {/* Fun fact pill */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1.5, duration: 0.4 }}
+        className="max-w-xs bg-secondary/60 border border-border/40 rounded-2xl px-4 py-3 text-center"
+      >
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <span className="font-semibold text-primary/80">¿Sabías que?</span> {FUN_FACTS[factIdx]}
+        </p>
+      </motion.div>
     </motion.div>
   );
 }
 
-/* ── Main Wizard ────────────────────────────────────────── */
+/* ── Duration config (with icons) ───────────────────────── */
+const DURATION_OPTIONS: { value: Duration; icon: React.ReactNode; color: string; bg: string }[] = [
+  { value: "Empezó hoy",          icon: <Clock         className="w-5 h-5" />, color: "text-emerald-600", bg: "bg-emerald-50" },
+  { value: "Hace unos días",      icon: <CalendarDays  className="w-5 h-5" />, color: "text-amber-600",   bg: "bg-amber-50"   },
+  { value: "Más de una semana",   icon: <AlertTriangle className="w-5 h-5" />, color: "text-rose-600",    bg: "bg-rose-50"    },
+];
+
+/* ── Appetite config (with icons) ───────────────────────── */
+const APPETITE_OPTIONS: { value: Appetite; icon: React.ReactNode; color: string; bg: string }[] = [
+  { value: "Sí, con normalidad",   icon: <Utensils     className="w-5 h-5" />, color: "text-emerald-600", bg: "bg-emerald-50" },
+  { value: "Menos de lo habitual", icon: <TrendingDown className="w-5 h-5" />, color: "text-amber-600",   bg: "bg-amber-50"   },
+  { value: "No come nada",         icon: <Ban          className="w-5 h-5" />, color: "text-rose-600",    bg: "bg-rose-50"    },
+];
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN WIZARD
+═══════════════════════════════════════════════════════════ */
 export function Wizard() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Partial<ConsultationData>>({ petType: "Perro" });
@@ -245,6 +366,8 @@ export function Wizard() {
   const [aiDiagnosis, setAiDiagnosis] = useState<Diagnosis | null>(null);
   const [breedInfo, setBreedInfo] = useState<BreedInfo | null>(null);
   const [breedInfoLoading, setBreedInfoLoading] = useState(false);
+  const [followUpQ, setFollowUpQ] = useState<FollowUpQuestion | null>(null);
+  const [followUpLoading, setFollowUpLoading] = useState(false);
 
   const staticDiagnosis = data.description && data.appetite && data.duration
     ? evaluateSymptoms(data as ConsultationData)
@@ -254,6 +377,7 @@ export function Wizard() {
 
   const nextStep = () => setStep((s) => s + 1);
 
+  /* ── Breed info fetch ── */
   const fetchBreedInfo = async (petType: string, breed: string) => {
     if (!breed.trim() || breed.trim().length < 2) { setBreedInfo(null); return; }
     setBreedInfoLoading(true);
@@ -275,6 +399,7 @@ export function Wizard() {
     return () => clearTimeout(t);
   }, [data.breed, data.petType]);
 
+  /* ── Validation ── */
   const canStart =
     !!data.petName &&
     !!data.description &&
@@ -282,6 +407,7 @@ export function Wizard() {
 
   const handleStart = () => { if (canStart) nextStep(); };
 
+  /* ── AI diagnosis ── */
   const fetchAIDiagnosis = async (consultData: Partial<ConsultationData>) => {
     setIsAnalyzing(true);
     try {
@@ -295,17 +421,47 @@ export function Wizard() {
         setAiDiagnosis(json.diagnosis);
       }
     } catch {
-      // Silently fall back to static diagnosis
+      // fall back to static diagnosis
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const handleUnlock = () => {
-    setIsProcessing(true);
-    setTimeout(() => { setIsProcessing(false); setStep(6); }, 2000);
+  /* ── Follow-up question fetch ── */
+  const fetchFollowUp = async (consultData: Partial<ConsultationData>) => {
+    setFollowUpLoading(true);
+    try {
+      const res = await fetch("/api/follow-up", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(consultData),
+      });
+      if (res.ok) {
+        const json = await res.json() as FollowUpQuestion;
+        setFollowUpQ(json);
+      }
+    } catch {
+      // No follow-up available — skip
+    } finally {
+      setFollowUpLoading(false);
+    }
   };
 
+  /* ── Handle follow-up answer (or skip) ── */
+  const handleFollowUpAnswer = (answer: string | null) => {
+    const newData = answer ? { ...data, followUpAnswer: answer } : data;
+    if (answer) setData(newData);
+    nextStep(); // → step 5 (analyzing)
+    fetchAIDiagnosis(newData);
+  };
+
+  /* ── Paywall unlock ── */
+  const handleUnlock = () => {
+    setIsProcessing(true);
+    setTimeout(() => { setIsProcessing(false); setStep(7); }, 2000);
+  };
+
+  /* ── Reset ── */
   const reset = () => {
     setStep(1);
     setData({ petType: "Perro" });
@@ -313,15 +469,20 @@ export function Wizard() {
     setIsAnalyzing(false);
     setBreedInfo(null);
     setBreedInfoLoading(false);
+    setFollowUpQ(null);
+    setFollowUpLoading(false);
   };
 
+  /* ══════════════════════════════════════════════════════
+     RENDER
+  ══════════════════════════════════════════════════════ */
   return (
     <div className="w-full max-w-2xl mx-auto p-4 md:p-6 pb-24">
       <ProgressBar step={step} />
 
       <AnimatePresence mode="wait">
 
-        {/* ── STEP 1: Pet info ── */}
+        {/* ═══════════ STEP 1: Pet info ═══════════ */}
         {step === 1 && (
           <motion.div
             key="step1"
@@ -365,7 +526,7 @@ export function Wizard() {
                       <button
                         key={type}
                         data-testid={`button-pet-${type.toLowerCase()}`}
-                        onClick={() => setData({ ...data, petType: type, customPetType: type !== "Otro" ? undefined : data.customPetType })}
+                        onClick={() => setData({ ...data, petType: type, breed: undefined, customPetType: type !== "Otro" ? undefined : data.customPetType })}
                         className={`flex flex-col items-center justify-center gap-2.5 py-5 rounded-2xl font-medium transition-all duration-200 border-2 ${
                           data.petType === type
                             ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-[1.04]"
@@ -378,7 +539,7 @@ export function Wizard() {
                     ))}
                   </div>
 
-                  {/* Custom pet type input — only shown when "Otro" selected */}
+                  {/* Custom pet type */}
                   <AnimatePresence>
                     {data.petType === "Otro" && (
                       <motion.div
@@ -409,16 +570,35 @@ export function Wizard() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.28 }}
-                      className="overflow-hidden space-y-0"
+                      className="overflow-hidden"
                     >
                       <div className="space-y-2.5">
                         <label className="text-sm font-semibold text-foreground/80 tracking-wide">
                           Raza <span className="font-normal text-muted-foreground">(opcional)</span>
                         </label>
+
+                        {/* Popular breed chips */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {(POPULAR_BREEDS[data.petType] ?? []).map((breed) => (
+                            <button
+                              key={breed}
+                              onClick={() => setData({ ...data, breed })}
+                              className={`text-xs px-3 py-1.5 rounded-full border transition-all duration-150 font-medium ${
+                                data.breed === breed
+                                  ? "bg-primary text-primary-foreground border-primary"
+                                  : "bg-muted/40 text-muted-foreground border-border/40 hover:bg-secondary/60 hover:text-foreground hover:border-primary/30"
+                              }`}
+                            >
+                              {breed}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Breed text input */}
                         <div className="relative">
                           <Input
-                            placeholder={data.petType === "Gato" ? "Ej. Siamés, Persa, Doméstico..." : "Ej. Golden Retriever, Labrador, Chihuahua..."}
-                            className="h-13 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all pr-10"
+                            placeholder={data.petType === "Gato" ? "O escribe: Siamés, Persa, Doméstico..." : "O escribe: Bulldog, Dálmata, Husky..."}
+                            className="h-12 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all pr-10"
                             value={data.breed || ""}
                             onChange={(e) => setData({ ...data, breed: e.target.value })}
                             data-testid="input-breed"
@@ -429,6 +609,8 @@ export function Wizard() {
                             </div>
                           )}
                         </div>
+
+                        {/* Breed card */}
                         <AnimatePresence>
                           {breedInfo && !breedInfoLoading && (
                             <BreedCard info={breedInfo} />
@@ -465,7 +647,7 @@ export function Wizard() {
           </motion.div>
         )}
 
-        {/* ── STEP 2: Duration question ── */}
+        {/* ═══════════ STEP 2: Duration ═══════════ */}
         {step === 2 && (
           <motion.div
             key="step2"
@@ -481,26 +663,31 @@ export function Wizard() {
                     <Heart className="w-5 h-5 text-primary" strokeWidth={1.5} />
                   </div>
                   <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm p-5 max-w-[85%] border border-border/50">
-                    <p className="text-foreground leading-relaxed">Entendido, podemos ayudarte con <span className="font-semibold text-primary">{data.petName}</span>. Para tener un panorama más claro, ¿cuánto tiempo lleva así?</p>
+                    <p className="text-foreground leading-relaxed">
+                      Entendido, puedo orientarte sobre <span className="font-semibold text-primary">{data.petName}</span>. Para tener un panorama más claro, ¿cuánto tiempo lleva así?
+                    </p>
                   </div>
                 </div>
 
                 <div className="space-y-2.5 pl-14">
-                  {(["Empezó hoy", "Hace unos días", "Más de una semana"] as Duration[]).map((option, i) => (
+                  {DURATION_OPTIONS.map(({ value, icon, color, bg }, i) => (
                     <motion.button
-                      key={option}
+                      key={value}
                       initial={{ opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.08 + i * 0.09 }}
-                      data-testid={`button-duration-${option}`}
-                      onClick={() => { setData({ ...data, duration: option }); setTimeout(nextStep, 380); }}
-                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium ${
-                        data.duration === option
+                      data-testid={`button-duration-${value}`}
+                      onClick={() => { setData({ ...data, duration: value }); setTimeout(nextStep, 380); }}
+                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium flex items-center gap-3 ${
+                        data.duration === value
                           ? "bg-primary/10 border-primary text-primary"
                           : "bg-card border-border/40 text-foreground hover:bg-secondary/40 hover:border-primary/30"
                       }`}
                     >
-                      {option}
+                      <span className={`${data.duration === value ? "text-primary" : color} ${bg} p-1.5 rounded-lg`}>
+                        {icon}
+                      </span>
+                      {value}
                     </motion.button>
                   ))}
                 </div>
@@ -509,7 +696,7 @@ export function Wizard() {
           </motion.div>
         )}
 
-        {/* ── STEP 3: Appetite question ── */}
+        {/* ═══════════ STEP 3: Appetite ═══════════ */}
         {step === 3 && (
           <motion.div
             key="step3"
@@ -525,33 +712,38 @@ export function Wizard() {
                     <Heart className="w-5 h-5 text-primary" strokeWidth={1.5} />
                   </div>
                   <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm p-5 max-w-[85%] border border-border/50">
-                    <p className="text-foreground leading-relaxed">De acuerdo. Una última pregunta: ¿<span className="font-semibold text-primary">{data.petName}</span> sigue comiendo y bebiendo con normalidad?</p>
+                    <p className="text-foreground leading-relaxed">
+                      De acuerdo. Una pregunta más: ¿<span className="font-semibold text-primary">{data.petName}</span> sigue comiendo y bebiendo con normalidad?
+                    </p>
                   </div>
                 </div>
 
                 <div className="space-y-2.5 pl-14">
-                  {(["Sí, con normalidad", "Menos de lo habitual", "No come nada"] as Appetite[]).map((option, i) => (
+                  {APPETITE_OPTIONS.map(({ value, icon, color, bg }, i) => (
                     <motion.button
-                      key={option}
+                      key={value}
                       initial={{ opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.08 + i * 0.09 }}
-                      data-testid={`button-appetite-${option}`}
+                      data-testid={`button-appetite-${value}`}
                       onClick={() => {
-                        const newData = { ...data, appetite: option };
+                        const newData = { ...data, appetite: value };
                         setData(newData);
                         setTimeout(() => {
-                          nextStep();
-                          fetchAIDiagnosis(newData);
+                          nextStep(); // → step 4 (follow-up)
+                          fetchFollowUp(newData);
                         }, 560);
                       }}
-                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium ${
-                        data.appetite === option
+                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium flex items-center gap-3 ${
+                        data.appetite === value
                           ? "bg-primary/10 border-primary text-primary"
                           : "bg-card border-border/40 text-foreground hover:bg-secondary/40 hover:border-primary/30"
                       }`}
                     >
-                      {option}
+                      <span className={`${data.appetite === value ? "text-primary" : color} ${bg} p-1.5 rounded-lg`}>
+                        {icon}
+                      </span>
+                      {value}
                     </motion.button>
                   ))}
                 </div>
@@ -560,28 +752,105 @@ export function Wizard() {
           </motion.div>
         )}
 
-        {/* ── STEP 4: Analyzing ── */}
-        {(step === 4 || step === 5) && isAnalyzing && (
-          <AnalyzingScreen />
-        )}
-
-        {/* ── STEP 4/5: Partial results + paywall ── */}
-        {(step === 4 || step === 5) && !isAnalyzing && diagnosis && (
+        {/* ═══════════ STEP 4: Follow-up question ═══════════ */}
+        {step === 4 && (
           <motion.div
             key="step4"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            className="space-y-6"
+          >
+            {followUpLoading || !followUpQ ? (
+              /* Loading the follow-up question */
+              <div className="space-y-5">
+                <TypingBubble />
+                <div className="pl-14">
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="text-xs text-muted-foreground"
+                  >
+                    Preparando una pregunta adicional…
+                  </motion.p>
+                </div>
+              </div>
+            ) : (
+              <ChatQuestion questionKey="followup">
+                <div className="space-y-5">
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 shadow-sm border border-border/40">
+                      <Heart className="w-5 h-5 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm p-5 max-w-[85%] border border-border/50">
+                      <p className="text-foreground leading-relaxed">{followUpQ.question}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pl-14">
+                    {followUpQ.options.map((option, i) => (
+                      <motion.button
+                        key={option}
+                        initial={{ opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.08 + i * 0.09 }}
+                        onClick={() => handleFollowUpAnswer(option)}
+                        className="w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium bg-card border-border/40 text-foreground hover:bg-secondary/40 hover:border-primary/30 flex items-center gap-3"
+                      >
+                        <ChevronRight className="w-4 h-4 text-primary/50 shrink-0" />
+                        {option}
+                      </motion.button>
+                    ))}
+
+                    {/* Skip option */}
+                    <motion.button
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.45 }}
+                      onClick={() => handleFollowUpAnswer(null)}
+                      className="w-full text-left p-3.5 rounded-xl transition-all border border-dashed border-border/40 text-sm text-muted-foreground hover:text-foreground hover:border-primary/20 flex items-center gap-2"
+                    >
+                      <SkipForward className="w-4 h-4 shrink-0" />
+                      Ninguna aplica / prefiero continuar
+                    </motion.button>
+                  </div>
+                </div>
+              </ChatQuestion>
+            )}
+          </motion.div>
+        )}
+
+        {/* ═══════════ STEP 5/6: Analyzing + Partial results + Paywall ═══════════ */}
+        {(step === 5 || step === 6) && isAnalyzing && (
+          <AnalyzingScreen petName={data.petName} breedName={data.breed} />
+        )}
+
+        {(step === 5 || step === 6) && !isAnalyzing && diagnosis && (
+          <motion.div
+            key="step5"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             className="space-y-5"
           >
             <div className="text-center mb-6">
               <h2 className="text-3xl font-serif mb-1.5">Evaluación inicial</h2>
-              <p className="text-muted-foreground text-sm">Evaluamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span> con nuestro protocolo especializado.</p>
+              <p className="text-muted-foreground text-sm">
+                Evaluamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span> con nuestro protocolo especializado.
+              </p>
             </div>
+
+            {/* Breed health profile — shown if breed info available */}
+            <AnimatePresence>
+              {breedInfo && (
+                <BreedHealthProfile info={breedInfo} />
+              )}
+            </AnimatePresence>
 
             <Card className="border border-border/40 shadow-lg bg-card rounded-3xl overflow-hidden">
               <CardContent className="p-6 md:p-8 space-y-5">
 
-                {/* Category header */}
+                {/* Category */}
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-1">Área identificada</p>
@@ -592,7 +861,7 @@ export function Wizard() {
                 {/* Risk meter */}
                 <RiskMeter level={diagnosis.riskLevel} />
 
-                {/* Causes — staggered */}
+                {/* Causes */}
                 <div>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-3">Posibles causas</p>
                   <div className="space-y-2">
@@ -627,7 +896,7 @@ export function Wizard() {
                       <div className="h-3 bg-foreground/10 rounded-full w-3/5" />
                       <div className="h-3 bg-foreground/10 rounded-full w-5/6" />
                     </div>
-                    <h3 className="font-semibold text-base mt-5 mb-3">Cuándo ir al veterinario</h3>
+                    <h3 className="font-semibold text-base mt-5 mb-3">Cuándo buscar atención presencial</h3>
                     <div className="space-y-2.5">
                       <div className="h-3 bg-foreground/10 rounded-full w-full" />
                       <div className="h-3 bg-foreground/10 rounded-full w-2/3" />
@@ -644,18 +913,11 @@ export function Wizard() {
             </Card>
 
             {/* Premium paywall card */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.75 }}
-            >
+            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }}>
               <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-                {/* Gradient border */}
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 rounded-3xl" />
                 <div className="relative m-[1.5px] bg-card rounded-[calc(1.5rem-1.5px)] p-6 md:p-8">
-                  {/* Shimmer strip */}
                   <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-300/80 to-transparent" />
-
                   <div className="text-center space-y-4">
                     <motion.div
                       className="inline-flex items-center justify-center p-3 bg-amber-50 rounded-2xl shadow-sm"
@@ -664,12 +926,23 @@ export function Wizard() {
                     >
                       <Sparkles className="w-7 h-7 text-amber-500" />
                     </motion.div>
-
                     <div>
-                      <h4 className="text-xl font-serif mb-1.5">Tenemos la orientación completa para <span className="text-primary">{data.petName}</span></h4>
+                      <h4 className="text-xl font-serif mb-1.5">
+                        Tenemos la orientación completa para <span className="text-primary">{data.petName}</span>
+                      </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">
                         Desbloquea el plan completo para saber exactamente qué hacer hoy, qué productos usar y cuándo buscar atención presencial.
                       </p>
+                    </div>
+
+                    {/* What's included */}
+                    <div className="grid grid-cols-2 gap-2 text-left text-xs text-muted-foreground">
+                      {["Pasos concretos para hoy", "Plan a 6 semanas", "Señales de alarma", "Productos específicos"].map((item) => (
+                        <div key={item} className="flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                          {item}
+                        </div>
+                      ))}
                     </div>
 
                     <Button
@@ -690,7 +963,7 @@ export function Wizard() {
                       ) : (
                         <span className="flex items-center gap-2">
                           <Unlock className="w-4 h-4" />
-                          Desbloquear recomendación completa
+                          Desbloquear orientación completa
                         </span>
                       )}
                     </Button>
@@ -702,15 +975,16 @@ export function Wizard() {
           </motion.div>
         )}
 
-        {/* ── STEP 6: Full response ── */}
-        {step === 6 && diagnosis && (
+        {/* ═══════════ STEP 7: Full results ═══════════ */}
+        {step === 7 && diagnosis && (
           <motion.div
-            key="step6"
+            key="step7"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4 }}
             className="space-y-4"
           >
+            {/* Header */}
             <div className="text-center mb-6">
               <motion.div
                 initial={{ scale: 0, rotate: -24 }}
@@ -728,6 +1002,15 @@ export function Wizard() {
               </motion.p>
             </div>
 
+            {/* Breed health profile in full results */}
+            <AnimatePresence>
+              {breedInfo && (
+                <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+                  <BreedHealthProfile info={breedInfo} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* What might be happening */}
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <Card className="border border-primary/15 shadow-md bg-primary/5 rounded-2xl overflow-hidden">
@@ -738,7 +1021,7 @@ export function Wizard() {
               </Card>
             </motion.div>
 
-            {/* Actions */}
+            {/* Actions for today */}
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
               <Card className="border border-border/40 shadow-md bg-card rounded-2xl overflow-hidden">
                 <CardContent className="p-5 md:p-6">
@@ -800,7 +1083,7 @@ export function Wizard() {
               </motion.div>
             )}
 
-            {/* Medium-term plan */}
+            {/* Medium-term plan — timeline style */}
             {diagnosis.mediumTermPlan && diagnosis.mediumTermPlan.length > 0 && (
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
                 <Card className="border border-primary/20 shadow-md rounded-2xl overflow-hidden bg-primary/[0.03]">
@@ -812,20 +1095,26 @@ export function Wizard() {
                         <p className="text-[11px] text-muted-foreground">Próximas 2–6 semanas</p>
                       </div>
                     </div>
-                    <ul className="space-y-3">
-                      {diagnosis.mediumTermPlan.map((step, i) => (
-                        <motion.li
-                          key={i}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.56 + i * 0.08 }}
-                          className="flex gap-3 text-muted-foreground text-sm"
-                        >
-                          <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">{i + 1}</div>
-                          <span className="leading-relaxed">{step}</span>
-                        </motion.li>
-                      ))}
-                    </ul>
+                    {/* Timeline */}
+                    <div className="relative pl-4">
+                      <div className="absolute left-[7px] top-0 bottom-0 w-[2px] bg-primary/15 rounded-full" />
+                      <ul className="space-y-4">
+                        {diagnosis.mediumTermPlan.map((s, i) => (
+                          <motion.li
+                            key={i}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.56 + i * 0.08 }}
+                            className="flex gap-3 text-muted-foreground text-sm relative"
+                          >
+                            <div className="w-4 h-4 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center shrink-0 mt-0.5 -ml-4 z-10">
+                              <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                            </div>
+                            <span className="leading-relaxed">{s}</span>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </div>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -863,13 +1152,14 @@ export function Wizard() {
                 <CardContent className="p-5 md:p-6">
                   <h3 className="text-sm font-bold text-rose-700 flex items-center gap-2 mb-2">
                     <ShieldAlert className="w-4 h-4" />
-                    Cuándo ir al veterinario
+                    Cuándo buscar atención presencial
                   </h3>
                   <p className="text-rose-700/80 text-sm leading-relaxed">{diagnosis.vetGuidance}</p>
                 </CardContent>
               </Card>
             </motion.div>
 
+            {/* Reset button */}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="pt-2 text-center">
               <Button data-testid="button-reset" variant="ghost" onClick={reset} className="text-muted-foreground hover:text-foreground text-sm">
                 Iniciar una nueva consulta
@@ -881,8 +1171,7 @@ export function Wizard() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.9 }}
-              className="text-center text-[11px] leading-relaxed px-4 pb-2"
-              style={{ color: "var(--muted-foreground, #8BA08D)", opacity: 0.7 }}
+              className="text-center text-[11px] text-muted-foreground/60 leading-relaxed px-4 pb-2"
             >
               Esta orientación se basa en un protocolo de análisis de síntomas y no constituye un diagnóstico médico. Ante emergencias o síntomas graves, consulta a un veterinario presencialmente.
             </motion.p>
