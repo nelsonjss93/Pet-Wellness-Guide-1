@@ -585,6 +585,8 @@ export function Wizard() {
   const [userRating, setUserRating] = useState(0);
   const [capturedEmail, setCapturedEmail] = useState("");
   const [consultHistory, setConsultHistory] = useState<ConsultationRecord[]>(() => getHistory());
+  const [mpPaymentOpen, setMpPaymentOpen] = useState(false);
+  const [mpPrice, setMpPrice] = useState(1.99);
 
   // Save consultation to history when full plan is reached
   useEffect(() => {
@@ -683,9 +685,46 @@ export function Wizard() {
   };
 
   /* ── Paywall unlock ── */
-  const handleUnlock = () => {
+  const handleUnlock = async () => {
     setIsProcessing(true);
-    setTimeout(() => { setIsProcessing(false); setStep(7); }, 2000);
+    try {
+      const res = await fetch("/api/mercadopago/create-preference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ petName: data.petName }),
+      });
+      const json = await res.json() as {
+        error?: string;
+        preferenceId?: string;
+        initPoint?: string;
+        sandboxInitPoint?: string;
+        price?: number;
+      };
+
+      if (json.error === "payment_not_configured") {
+        // Demo mode — no credentials configured yet
+        setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
+      } else if (json.sandboxInitPoint || json.initPoint) {
+        // Real MP payment
+        if (json.price) setMpPrice(json.price);
+        window.open(json.sandboxInitPoint ?? json.initPoint, "_blank");
+        setIsProcessing(false);
+        setMpPaymentOpen(true);
+      } else {
+        // API error fallback
+        setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
+      }
+    } catch {
+      // Network error fallback
+      setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
+    }
+  };
+
+  /* ── Confirm MP payment done ── */
+  const handleMpPaid = () => {
+    setMpPaymentOpen(false);
+    setIsProcessing(true);
+    setTimeout(() => { setIsProcessing(false); setStep(7); }, 1000);
   };
 
   /* ── Reset ── */
@@ -701,6 +740,8 @@ export function Wizard() {
     setUserRating(0);
     setCapturedEmail("");
     setConsultHistory(getHistory());
+    setMpPaymentOpen(false);
+    setMpPrice(1.99);
   };
 
   /* ══════════════════════════════════════════════════════
@@ -1219,29 +1260,78 @@ export function Wizard() {
                       />
                     </div>
 
-                    <Button
-                      data-testid="button-unlock"
-                      onClick={handleUnlock}
-                      disabled={isProcessing}
-                      className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-12 shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 transition-all text-sm border-0"
-                    >
-                      {isProcessing ? (
-                        <span className="flex items-center gap-2">
-                          <motion.span
-                            className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white block"
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }}
-                          />
-                          Procesando pago...
-                        </span>
+                    <AnimatePresence mode="wait">
+                      {mpPaymentOpen ? (
+                        /* ── MP waiting state ── */
+                        <motion.div
+                          key="mp-waiting"
+                          initial={{ opacity: 0, scale: 0.97 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="space-y-3"
+                        >
+                          <div className="flex items-center gap-3 bg-[#009EE3]/8 border border-[#009EE3]/25 rounded-xl px-4 py-3">
+                            <div className="w-8 h-8 shrink-0 rounded-lg bg-white flex items-center justify-center shadow-sm">
+                              <span className="text-[10px] font-black tracking-tight text-[#009EE3]">MP</span>
+                            </div>
+                            <div className="flex-1 text-left">
+                              <p className="text-xs font-bold text-foreground">MercadoPago abierto</p>
+                              <p className="text-[11px] text-muted-foreground">Completa el pago de USD {mpPrice.toFixed(2)} en la nueva pestaña</p>
+                            </div>
+                            <motion.span
+                              className="w-3.5 h-3.5 rounded-full border-2 border-[#009EE3]/40 border-t-[#009EE3] block shrink-0"
+                              animate={{ rotate: 360 }}
+                              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                            />
+                          </div>
+                          <button
+                            data-testid="button-mp-paid"
+                            onClick={handleMpPaid}
+                            className="w-full h-11 bg-[#009EE3] hover:bg-[#007DC5] text-white font-semibold rounded-xl text-sm transition-all hover:-translate-y-0.5 shadow-lg shadow-[#009EE3]/25"
+                          >
+                            ✓ Ya realicé el pago — ver mi plan
+                          </button>
+                          <button
+                            onClick={() => setMpPaymentOpen(false)}
+                            className="w-full text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                          >
+                            Cancelar y volver
+                          </button>
+                        </motion.div>
                       ) : (
-                        <span className="flex items-center gap-2">
-                          <Unlock className="w-4 h-4" />
-                          Desbloquear orientación completa
-                        </span>
+                        /* ── Default unlock button ── */
+                        <motion.div key="unlock-btn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
+                          <Button
+                            data-testid="button-unlock"
+                            onClick={handleUnlock}
+                            disabled={isProcessing}
+                            className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-12 shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 transition-all text-sm border-0"
+                          >
+                            {isProcessing ? (
+                              <span className="flex items-center gap-2">
+                                <motion.span
+                                  className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white block"
+                                  animate={{ rotate: 360 }}
+                                  transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }}
+                                />
+                                Procesando...
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-2">
+                                <Unlock className="w-4 h-4" />
+                                Desbloquear orientación completa
+                              </span>
+                            )}
+                          </Button>
+                          <div className="flex items-center justify-center gap-1.5">
+                            <div className="w-5 h-5 rounded bg-white shadow-sm flex items-center justify-center shrink-0">
+                              <span className="text-[8px] font-black text-[#009EE3]">MP</span>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground/60">Pago seguro vía MercadoPago · USD 1.99</p>
+                          </div>
+                        </motion.div>
                       )}
-                    </Button>
-                    <p className="text-[10px] text-muted-foreground/60 uppercase tracking-[0.15em]">Pago simulado — sin cargo real</p>
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
