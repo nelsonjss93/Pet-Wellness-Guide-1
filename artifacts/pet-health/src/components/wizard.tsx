@@ -4,8 +4,8 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Card, CardContent } from "./ui/card";
-import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis } from "../lib/consultation-logic";
-import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock } from "lucide-react";
+import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis, RecommendedProduct } from "../lib/consultation-logic";
+import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock, ShoppingBag, MapPin } from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
 /* ── Typing bubble ──────────────────────────────────────── */
@@ -651,6 +651,42 @@ export function Wizard() {
                 </CardContent>
               </Card>
             </motion.div>
+
+            {/* Recommended products */}
+            {diagnosis.recommendedProducts && diagnosis.recommendedProducts.length > 0 && (
+              <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }}>
+                <div className="flex items-center gap-2.5 mb-3 px-1">
+                  <ShoppingBag className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-bold text-foreground tracking-wide">Productos recomendados</h3>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5">
+                  {diagnosis.recommendedProducts.map((product: RecommendedProduct, i: number) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.52 + i * 0.08 }}
+                      className="flex gap-4 items-start bg-amber-50/60 border border-amber-200/60 rounded-2xl p-4"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                        <ShoppingBag className="w-4 h-4 text-amber-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2 flex-wrap">
+                          <p className="font-semibold text-sm text-foreground">{product.name}</p>
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-100 rounded-full px-2 py-0.5 shrink-0">{product.category}</span>
+                        </div>
+                        <p className="text-muted-foreground text-xs leading-relaxed mt-1">{product.reason}</p>
+                        <p className="text-[11px] text-amber-600/80 flex items-center gap-1 mt-1.5 font-medium">
+                          <MapPin className="w-3 h-3" />
+                          {product.where}
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
 
             {/* Medium-term plan */}
             {diagnosis.mediumTermPlan && diagnosis.mediumTermPlan.length > 0 && (

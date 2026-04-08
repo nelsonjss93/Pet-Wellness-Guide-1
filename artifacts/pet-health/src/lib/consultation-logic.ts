@@ -12,6 +12,13 @@ export interface ConsultationData {
   appetite?: Appetite;
 }
 
+export interface RecommendedProduct {
+  name: string;
+  category: string;
+  reason: string;
+  where: string;
+}
+
 export interface Diagnosis {
   category: string;
   causes: string[];
@@ -19,6 +26,7 @@ export interface Diagnosis {
   explanation: string;
   actionableSteps: string[];
   mediumTermPlan?: string[];
+  recommendedProducts?: RecommendedProduct[];
   watchFor: string[];
   vetGuidance: string;
 }
