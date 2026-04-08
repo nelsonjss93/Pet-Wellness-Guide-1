@@ -78,11 +78,15 @@ router.post("/diagnose", async (req, res) => {
       : petType === "Gato" ? "gato"
       : (customPetType?.toLowerCase() || "mascota");
 
+    const followUpAnswer = (req.body as { followUpAnswer?: string }).followUpAnswer;
+    const followUpLine = followUpAnswer ? `\nPregunta adicional respondida: ${followUpAnswer}` : "";
+
     const userMessage =
       `Mascota: ${petName} (${petLabel})\n` +
       `Síntomas: ${description}\n` +
       `Tiempo con síntomas: ${duration}\n` +
-      `Come y bebe: ${appetite}`;
+      `Come y bebe: ${appetite}` +
+      followUpLine;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-5-mini",
