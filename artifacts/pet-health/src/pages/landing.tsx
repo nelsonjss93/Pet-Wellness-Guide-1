@@ -181,7 +181,7 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
           className="text-base leading-relaxed mb-7 max-w-sm"
           style={{ color: C.textMed }}
         >
-          Orientación veterinaria online — directa, sin filas, guiada por IA y revisada por veterinarios certificados en Perú.
+          Orientación veterinaria online — directa, sin filas, con un protocolo clínico especializado que te da una respuesta clara y confiable.
         </motion.p>
 
         {/* CTA */}
@@ -308,12 +308,12 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
 
 /* ── Trust ticker ────────────────────────────────────────── */
 const TRUST_ITEMS = [
-  "Veterinarios certificados",
+  "Protocolo clínico especializado",
   "100% en línea",
   "Precios transparentes",
   "Disponible 24/7",
   "Entrega de productos",
-  "Diagnóstico con IA",
+  "Análisis avanzado de síntomas",
   "Perú & LatAm",
   "Sin filas · Sin esperas",
 ];
@@ -411,7 +411,7 @@ const STATS = [
   { value: "8,000+", label: "Consultas atendidas", color: C.primary },
   { value: "4.9 / 5", label: "Satisfacción promedio", color: C.coral },
   { value: "< 3 min", label: "Tiempo de análisis", color: C.lavender },
-  { value: "100%", label: "Veterinarios certificados", color: C.amber },
+  { value: "100%", label: "Casos con plan de acción", color: C.amber },
 ];
 
 function StatsBar() {
@@ -434,7 +434,7 @@ function StatsBar() {
 /* ── How it works ────────────────────────────────────────── */
 const STEPS = [
   { n: "01", icon: HeartPulse, title: "Describes los síntomas", body: "Cuéntanos qué pasa con tu mascota en 2 minutos. Sin tecnicismos — solo descríbelo como se lo contarías a un amigo.", color: C.coral, bg: C.coralPale },
-  { n: "02", icon: Zap, title: "La IA analiza, el vet revisa", body: "Nuestro sistema analiza los síntomas con IA veterinaria entrenada en miles de casos, y un profesional certificado valida el resultado.", color: C.lavender, bg: C.lavPale },
+  { n: "02", icon: Zap, title: "Nuestro sistema analiza y evalúa", body: "Nuestro protocolo clínico especializado procesa los síntomas, los compara con miles de casos documentados y determina el nivel de riesgo.", color: C.lavender, bg: C.lavPale },
   { n: "03", icon: Package, title: "Recibes tu plan personalizado", body: "Pasos concretos para hoy, un plan a mediano plazo, y productos recomendados — con entrega a domicilio si los necesitas.", color: C.primary, bg: C.primaryPale },
 ];
 
@@ -563,8 +563,8 @@ function Testimonials() {
 
 /* ── Servicios extra mini ─────────────────────────────────── */
 const EXTRAS = [
-  { icon: Sparkles, title: "Análisis IA veterinaria", body: "Motor de IA entrenado con miles de casos clínicos reales en perros y gatos.", color: C.lavender, bg: C.lavPale },
-  { icon: Stethoscope, title: "Veterinario certificado", body: "Cada diagnóstico es revisado y validado por un profesional colegiado.", color: C.primary, bg: C.primaryPale },
+  { icon: Sparkles, title: "Protocolo clínico especializado", body: "Nuestro sistema analiza síntomas comparándolos con miles de casos clínicos documentados en perros y gatos.", color: C.lavender, bg: C.lavPale },
+  { icon: Stethoscope, title: "Basado en casos reales", body: "El protocolo se desarrolló con documentación clínica veterinaria real y cubre los cuadros más frecuentes en LatAm.", color: C.primary, bg: C.primaryPale },
   { icon: Package, title: "Productos reales", body: "Recomendamos marcas disponibles en Perú: Frontline, Malaseb, FortiFlora y más.", color: C.coral, bg: C.coralPale },
   { icon: Leaf, title: "Seguimiento incluido", body: "Tu plan incluye qué hacer hoy, esta semana y en los próximos dos meses.", color: C.amber, bg: C.amberPale },
 ];
@@ -695,9 +695,9 @@ export function Landing({ onStart }: LandingProps) {
       <ServiceSection
         eyebrow="Consulta veterinaria"
         headline="Orientación veterinaria personalizada, sin salir de casa"
-        body="Describe los síntomas de tu mascota y recibe un análisis completo basado en IA veterinaria, revisado por profesionales certificados. Pasos concretos para hoy mismo."
+        body="Describe los síntomas de tu mascota y recibe un análisis completo basado en nuestro protocolo clínico especializado. Pasos concretos para hoy mismo, sin tecnicismos."
         features={[
-          "Diagnóstico preliminar en menos de 3 minutos",
+          "Evaluación de síntomas en menos de 3 minutos",
           "Plan de acción para hoy: qué hacer y qué evitar",
           "Nivel de riesgo claro: bajo, medio o alto",
           "Plan completo con recomendaciones de productos específicos",

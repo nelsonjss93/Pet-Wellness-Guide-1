@@ -575,7 +575,7 @@ export function Wizard() {
           >
             <div className="text-center mb-6">
               <h2 className="text-3xl font-serif mb-1.5">Evaluación inicial</h2>
-              <p className="text-muted-foreground text-sm">Analizamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span>.</p>
+              <p className="text-muted-foreground text-sm">Evaluamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span> con nuestro protocolo especializado.</p>
             </div>
 
             <Card className="border border-border/40 shadow-lg bg-card rounded-3xl overflow-hidden">
@@ -666,9 +666,9 @@ export function Wizard() {
                     </motion.div>
 
                     <div>
-                      <h4 className="text-xl font-serif mb-1.5">Ya sabemos qué le pasa a <span className="text-primary">{data.petName}</span></h4>
+                      <h4 className="text-xl font-serif mb-1.5">Tenemos la orientación completa para <span className="text-primary">{data.petName}</span></h4>
                       <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">
-                        Desbloquea la recomendación completa para saber exactamente qué hacer, qué vigilar y cuándo ir al veterinario.
+                        Desbloquea el plan completo para saber exactamente qué hacer hoy, qué productos usar y cuándo buscar atención presencial.
                       </p>
                     </div>
 
@@ -875,6 +875,17 @@ export function Wizard() {
                 Iniciar una nueva consulta
               </Button>
             </motion.div>
+
+            {/* Disclaimer */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.9 }}
+              className="text-center text-[11px] leading-relaxed px-4 pb-2"
+              style={{ color: "var(--muted-foreground, #8BA08D)", opacity: 0.7 }}
+            >
+              Esta orientación se basa en un protocolo de análisis de síntomas y no constituye un diagnóstico médico. Ante emergencias o síntomas graves, consulta a un veterinario presencialmente.
+            </motion.p>
           </motion.div>
         )}
 
