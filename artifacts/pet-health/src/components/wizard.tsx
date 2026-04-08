@@ -6,20 +6,20 @@ import { Textarea } from "./ui/textarea";
 import { Card, CardContent } from "./ui/card";
 import { ConsultationData, evaluateSymptoms, Appetite, Duration } from "../lib/consultation-logic";
 import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock } from "lucide-react";
-import { FaDog, FaCat } from "react-icons/fa";
+import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
 /* ── Typing bubble ──────────────────────────────────────── */
 function TypingBubble() {
   return (
     <div className="flex items-start gap-4">
-      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
+      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 shadow-sm">
         <Heart className="w-5 h-5 text-primary" />
       </div>
-      <div className="bg-card shadow-sm rounded-2xl rounded-tl-none px-5 py-4 border border-border/50 flex items-center gap-1.5 h-14">
+      <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm px-5 py-4 border border-border/60 flex items-center gap-1.5 h-14">
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}
-            className="w-2 h-2 rounded-full bg-primary/50 block"
+            className="w-2 h-2 rounded-full bg-primary/40 block"
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
           />
@@ -29,7 +29,7 @@ function TypingBubble() {
   );
 }
 
-/* ── Chat question wrapper with typing delay ────────────── */
+/* ── Chat question with typing delay ────────────────────── */
 function ChatQuestion({ children, questionKey }: { children: React.ReactNode; questionKey: string }) {
   const [showQuestion, setShowQuestion] = useState(false);
 
@@ -57,23 +57,23 @@ function ChatQuestion({ children, questionKey }: { children: React.ReactNode; qu
 /* ── Risk meter ─────────────────────────────────────────── */
 function RiskMeter({ level }: { level: "Bajo" | "Medio" | "Alto" }) {
   const config = {
-    Bajo:  { pct: 30,  color: "bg-emerald-400", label: "Bajo",  text: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200", icon: <CheckCircle2 className="w-4 h-4" /> },
-    Medio: { pct: 65,  color: "bg-amber-400",   label: "Medio", text: "text-amber-700",   bg: "bg-amber-50",   border: "border-amber-200",   icon: <AlertCircle  className="w-4 h-4" /> },
-    Alto:  { pct: 100, color: "bg-rose-500",    label: "Alto",  text: "text-rose-700",    bg: "bg-rose-50",    border: "border-rose-200",    icon: <ShieldAlert  className="w-4 h-4" /> },
+    Bajo:  { pct: 30,  color: "bg-emerald-500", label: "Bajo",  text: "text-emerald-700", bg: "bg-emerald-50/80", border: "border-emerald-200", icon: <CheckCircle2 className="w-4 h-4" /> },
+    Medio: { pct: 65,  color: "bg-amber-400",   label: "Medio", text: "text-amber-700",   bg: "bg-amber-50/80",   border: "border-amber-200",   icon: <AlertCircle  className="w-4 h-4" /> },
+    Alto:  { pct: 100, color: "bg-rose-500",    label: "Alto",  text: "text-rose-700",    bg: "bg-rose-50/80",    border: "border-rose-200",    icon: <ShieldAlert  className="w-4 h-4" /> },
   }[level];
 
   return (
     <div className={`rounded-2xl p-4 border ${config.bg} ${config.border}`}>
-      <div className={`flex items-center gap-2 text-sm font-medium mb-2 ${config.text}`}>
-        {config.icon}
-        Nivel de riesgo: <span className="font-semibold">{config.label}</span>
+      <div className={`flex items-center justify-between text-sm font-medium mb-3 ${config.text}`}>
+        <span className="flex items-center gap-1.5">{config.icon} Nivel de riesgo</span>
+        <span className="font-bold tracking-wide uppercase text-xs">{config.label}</span>
       </div>
-      <div className="h-2.5 bg-white/60 rounded-full overflow-hidden">
+      <div className="h-2 bg-white/70 rounded-full overflow-hidden shadow-inner">
         <motion.div
           className={`h-full rounded-full ${config.color}`}
           initial={{ width: 0 }}
           animate={{ width: `${config.pct}%` }}
-          transition={{ duration: 0.9, ease: "easeOut", delay: 0.3 }}
+          transition={{ duration: 1.0, ease: [0.34, 1.56, 0.64, 1], delay: 0.3 }}
         />
       </div>
     </div>
@@ -97,7 +97,7 @@ function ProgressBar({ step }: { step: number }) {
             <motion.div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold border-2 transition-colors duration-500 ${
                 logical > i
-                  ? "bg-primary border-primary text-primary-foreground"
+                  ? "bg-primary border-primary text-primary-foreground shadow-md shadow-primary/30"
                   : logical === i
                   ? "border-primary text-primary bg-primary/10"
                   : "border-muted-foreground/20 text-muted-foreground/40 bg-transparent"
@@ -107,17 +107,17 @@ function ProgressBar({ step }: { step: number }) {
             >
               {logical > i ? <CheckCircle2 className="w-4 h-4" /> : i}
             </motion.div>
-            <span className={`text-[10px] font-medium tracking-wide transition-colors duration-300 ${logical >= i ? "text-primary" : "text-muted-foreground/40"}`}>
+            <span className={`text-[10px] font-semibold tracking-widest uppercase transition-colors duration-300 ${logical >= i ? "text-primary" : "text-muted-foreground/30"}`}>
               {STEP_LABELS[i - 1]}
             </span>
           </div>
           {i < 4 && (
-            <div className="w-10 md:w-14 h-[2px] mb-5 mx-1 overflow-hidden bg-muted-foreground/15 rounded-full">
+            <div className="w-10 md:w-16 h-[2px] mb-5 mx-1 overflow-hidden bg-muted-foreground/12 rounded-full">
               <motion.div
-                className="h-full bg-primary/60 rounded-full"
+                className="h-full bg-primary/50 rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: logical > i ? "100%" : "0%" }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
               />
             </div>
           )}
@@ -126,6 +126,13 @@ function ProgressBar({ step }: { step: number }) {
     </div>
   );
 }
+
+/* ── Pet type selector ──────────────────────────────────── */
+const PET_OPTIONS = [
+  { type: "Perro" as const, icon: <FaDog className="w-7 h-7" />, label: "Perro" },
+  { type: "Gato"  as const, icon: <FaCat  className="w-7 h-7" />, label: "Gato"  },
+  { type: "Otro"  as const, icon: <FaPaw  className="w-7 h-7" />, label: "Otro"  },
+];
 
 /* ── Main Wizard ────────────────────────────────────────── */
 export function Wizard() {
@@ -139,16 +146,16 @@ export function Wizard() {
 
   const nextStep = () => setStep((s) => s + 1);
 
-  const handleStart = () => {
-    if (data.petName && data.description) nextStep();
-  };
+  const canStart =
+    !!data.petName &&
+    !!data.description &&
+    (data.petType !== "Otro" || !!data.customPetType?.trim());
+
+  const handleStart = () => { if (canStart) nextStep(); };
 
   const handleUnlock = () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setStep(6);
-    }, 2000);
+    setTimeout(() => { setIsProcessing(false); setStep(6); }, 2000);
   };
 
   const reset = () => {
@@ -173,58 +180,81 @@ export function Wizard() {
           >
             <div className="text-center mb-10">
               <motion.div
-                className="inline-flex items-center justify-center p-4 bg-secondary/40 rounded-3xl mb-5"
+                className="inline-flex items-center justify-center p-4 bg-secondary/60 rounded-3xl mb-5 shadow-sm"
                 animate={{ scale: [1, 1.06, 1] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
               >
-                <Heart className="w-9 h-9 text-primary" />
+                <Heart className="w-9 h-9 text-primary" strokeWidth={1.5} />
               </motion.div>
-              <h1 className="text-3xl md:text-4xl font-serif text-foreground mb-3 tracking-tight">Cuéntanos sobre tu mascota</h1>
-              <p className="text-muted-foreground text-lg max-w-md mx-auto">Estamos aquí para ayudarte. Vamos a descubrir juntos qué está pasando.</p>
+              <h1 className="text-3xl md:text-4xl font-serif text-foreground mb-3">Cuéntanos sobre tu mascota</h1>
+              <p className="text-muted-foreground max-w-sm mx-auto leading-relaxed">Estamos aquí para ayudarte. Vamos a descubrir juntos qué está pasando.</p>
             </div>
 
-            <Card className="border-none shadow-xl bg-card/80 backdrop-blur-sm rounded-[2rem] overflow-hidden">
-              <CardContent className="p-6 md:p-8 space-y-6">
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-foreground ml-1">Nombre de tu mascota</label>
+            <Card className="border border-border/40 shadow-xl bg-card rounded-3xl overflow-hidden">
+              <CardContent className="p-6 md:p-8 space-y-7">
+
+                {/* Pet name */}
+                <div className="space-y-2.5">
+                  <label className="text-sm font-semibold text-foreground/80 tracking-wide">Nombre de tu mascota</label>
                   <Input
                     placeholder="Ej. Luna, Max, Bella..."
-                    className="h-14 rounded-xl text-lg px-4 bg-background border-transparent focus-visible:ring-primary/50 transition-all"
+                    className="h-13 rounded-xl text-base px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all"
                     value={data.petName || ""}
                     onChange={(e) => setData({ ...data, petName: e.target.value })}
                     data-testid="input-pet-name"
                   />
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-foreground ml-1">¿Es un perro o un gato?</label>
-                  <div className="flex gap-3">
-                    {([
-                      { type: "Perro" as const, icon: <FaDog className="w-6 h-6" />, label: "Perro" },
-                      { type: "Gato"  as const, icon: <FaCat  className="w-6 h-6" />, label: "Gato"  },
-                    ]).map(({ type, icon, label }) => (
+                {/* Pet type */}
+                <div className="space-y-2.5">
+                  <label className="text-sm font-semibold text-foreground/80 tracking-wide">¿Qué tipo de mascota es?</label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {PET_OPTIONS.map(({ type, icon, label }) => (
                       <button
                         key={type}
                         data-testid={`button-pet-${type.toLowerCase()}`}
-                        onClick={() => setData({ ...data, petType: type })}
-                        className={`flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-2xl font-medium transition-all duration-200 ${
+                        onClick={() => setData({ ...data, petType: type, customPetType: type !== "Otro" ? undefined : data.customPetType })}
+                        className={`flex flex-col items-center justify-center gap-2.5 py-5 rounded-2xl font-medium transition-all duration-200 border-2 ${
                           data.petType === type
-                            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 scale-[1.03]"
-                            : "bg-background text-muted-foreground hover:bg-secondary/50 hover:scale-[1.01]"
+                            ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-[1.04]"
+                            : "bg-muted/30 text-muted-foreground border-transparent hover:bg-secondary/60 hover:text-foreground hover:scale-[1.02]"
                         }`}
                       >
                         {icon}
-                        <span className="text-sm">{label}</span>
+                        <span className="text-xs font-semibold tracking-wide">{label}</span>
                       </button>
                     ))}
                   </div>
+
+                  {/* Custom pet type input — only shown when "Otro" selected */}
+                  <AnimatePresence>
+                    {data.petType === "Otro" && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <Input
+                          placeholder="¿Qué tipo de mascota? Ej. conejo, tortuga, pájaro..."
+                          className="h-12 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all mt-2"
+                          value={data.customPetType || ""}
+                          onChange={(e) => setData({ ...data, customPetType: e.target.value })}
+                          data-testid="input-custom-pet-type"
+                          autoFocus
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
-                <div className="space-y-3 pt-2">
-                  <label className="text-sm font-medium text-foreground ml-1">¿Qué está pasando?</label>
+                {/* Description */}
+                <div className="space-y-2.5">
+                  <label className="text-sm font-semibold text-foreground/80 tracking-wide">¿Qué está pasando?</label>
                   <Textarea
                     placeholder="Describe brevemente lo que notaste. Por ejemplo: 'Se rasca las orejas constantemente' o 'No tocó el desayuno'..."
-                    className="min-h-[120px] rounded-xl text-base p-4 bg-background border-transparent focus-visible:ring-primary/50 transition-all resize-none"
+                    className="min-h-[120px] rounded-xl text-sm p-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all resize-none leading-relaxed"
                     value={data.description || ""}
                     onChange={(e) => setData({ ...data, description: e.target.value })}
                     data-testid="textarea-description"
@@ -234,11 +264,11 @@ export function Wizard() {
                 <Button
                   data-testid="button-start"
                   onClick={handleStart}
-                  disabled={!data.petName || !data.description}
-                  className="w-full h-14 rounded-xl text-lg font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all mt-4"
+                  disabled={!canStart}
+                  className="w-full h-13 rounded-xl text-base font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5 transition-all"
                 >
                   Iniciar evaluación
-                  <ArrowRight className="ml-2 w-5 h-5" />
+                  <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </CardContent>
             </Card>
@@ -255,32 +285,29 @@ export function Wizard() {
             className="space-y-6"
           >
             <ChatQuestion questionKey="duration">
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                    <Heart className="w-5 h-5 text-primary" />
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 shadow-sm border border-border/40">
+                    <Heart className="w-5 h-5 text-primary" strokeWidth={1.5} />
                   </div>
-                  <div className="bg-card shadow-sm rounded-2xl rounded-tl-none p-5 max-w-[85%] border border-border/50">
-                    <p className="text-lg text-foreground">Entendido, podemos ayudarte con <span className="font-semibold text-primary">{data.petName}</span>. Para tener un panorama más claro, ¿cuánto tiempo lleva así?</p>
+                  <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm p-5 max-w-[85%] border border-border/50">
+                    <p className="text-foreground leading-relaxed">Entendido, podemos ayudarte con <span className="font-semibold text-primary">{data.petName}</span>. Para tener un panorama más claro, ¿cuánto tiempo lleva así?</p>
                   </div>
                 </div>
 
-                <div className="space-y-3 pl-14">
+                <div className="space-y-2.5 pl-14">
                   {(["Empezó hoy", "Hace unos días", "Más de una semana"] as Duration[]).map((option, i) => (
                     <motion.button
                       key={option}
                       initial={{ opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.1 + i * 0.08 }}
+                      transition={{ delay: 0.08 + i * 0.09 }}
                       data-testid={`button-duration-${option}`}
-                      onClick={() => {
-                        setData({ ...data, duration: option });
-                        setTimeout(nextStep, 400);
-                      }}
-                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] ${
+                      onClick={() => { setData({ ...data, duration: option }); setTimeout(nextStep, 380); }}
+                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium ${
                         data.duration === option
-                          ? "bg-primary/10 border-primary text-primary font-medium"
-                          : "bg-card border-transparent text-foreground hover:bg-secondary/30 hover:border-primary/20"
+                          ? "bg-primary/10 border-primary text-primary"
+                          : "bg-card border-border/40 text-foreground hover:bg-secondary/40 hover:border-primary/30"
                       }`}
                     >
                       {option}
@@ -302,32 +329,29 @@ export function Wizard() {
             className="space-y-6"
           >
             <ChatQuestion questionKey="appetite">
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                    <Heart className="w-5 h-5 text-primary" />
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 shadow-sm border border-border/40">
+                    <Heart className="w-5 h-5 text-primary" strokeWidth={1.5} />
                   </div>
-                  <div className="bg-card shadow-sm rounded-2xl rounded-tl-none p-5 max-w-[85%] border border-border/50">
-                    <p className="text-lg text-foreground">De acuerdo. Una última pregunta: ¿<span className="font-semibold text-primary">{data.petName}</span> sigue comiendo y bebiendo con normalidad?</p>
+                  <div className="bg-card shadow-sm rounded-2xl rounded-tl-sm p-5 max-w-[85%] border border-border/50">
+                    <p className="text-foreground leading-relaxed">De acuerdo. Una última pregunta: ¿<span className="font-semibold text-primary">{data.petName}</span> sigue comiendo y bebiendo con normalidad?</p>
                   </div>
                 </div>
 
-                <div className="space-y-3 pl-14">
+                <div className="space-y-2.5 pl-14">
                   {(["Sí, con normalidad", "Menos de lo habitual", "No come nada"] as Appetite[]).map((option, i) => (
                     <motion.button
                       key={option}
                       initial={{ opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.1 + i * 0.08 }}
+                      transition={{ delay: 0.08 + i * 0.09 }}
                       data-testid={`button-appetite-${option}`}
-                      onClick={() => {
-                        setData({ ...data, appetite: option });
-                        setTimeout(nextStep, 600);
-                      }}
-                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] ${
+                      onClick={() => { setData({ ...data, appetite: option }); setTimeout(nextStep, 560); }}
+                      className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium ${
                         data.appetite === option
-                          ? "bg-primary/10 border-primary text-primary font-medium"
-                          : "bg-card border-transparent text-foreground hover:bg-secondary/30 hover:border-primary/20"
+                          ? "bg-primary/10 border-primary text-primary"
+                          : "bg-card border-border/40 text-foreground hover:bg-secondary/40 hover:border-primary/30"
                       }`}
                     >
                       {option}
@@ -345,20 +369,22 @@ export function Wizard() {
             key="step4"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
+            className="space-y-5"
           >
             <div className="text-center mb-6">
-              <h2 className="text-3xl font-serif mb-2">Evaluación inicial</h2>
-              <p className="text-muted-foreground">Analizamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span>.</p>
+              <h2 className="text-3xl font-serif mb-1.5">Evaluación inicial</h2>
+              <p className="text-muted-foreground text-sm">Analizamos los síntomas de <span className="font-semibold text-foreground">{data.petName}</span>.</p>
             </div>
 
-            <Card className="border-none shadow-lg bg-card/80 backdrop-blur-sm rounded-[2rem] overflow-hidden">
+            <Card className="border border-border/40 shadow-lg bg-card rounded-3xl overflow-hidden">
               <CardContent className="p-6 md:p-8 space-y-5">
 
-                {/* Category */}
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-1">Área de interés</p>
-                  <p className="text-2xl font-serif text-foreground">{diagnosis.category}</p>
+                {/* Category header */}
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-1">Área identificada</p>
+                    <p className="text-2xl font-serif text-foreground">{diagnosis.category}</p>
+                  </div>
                 </div>
 
                 {/* Risk meter */}
@@ -366,15 +392,15 @@ export function Wizard() {
 
                 {/* Causes — staggered */}
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Posibles causas</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-3">Posibles causas</p>
                   <div className="space-y-2">
                     {diagnosis.causes.map((cause, i) => (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, x: -12 }}
+                        initial={{ opacity: 0, x: -14 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.2 + i * 0.12 }}
-                        className="flex items-start gap-3 bg-background/60 p-3.5 rounded-xl"
+                        transition={{ delay: 0.15 + i * 0.13, ease: "easeOut" }}
+                        className="flex items-start gap-3 bg-muted/30 p-3.5 rounded-xl border border-border/30"
                       >
                         <div className="w-5 h-5 rounded-full bg-primary/15 flex items-center justify-center shrink-0 mt-0.5">
                           <span className="text-[10px] font-bold text-primary">{i + 1}</span>
@@ -385,72 +411,79 @@ export function Wizard() {
                   </div>
                 </div>
 
-                {/* Locked/Blurred teaser */}
+                {/* Locked teaser */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                  className="relative rounded-2xl overflow-hidden"
+                  transition={{ delay: 0.55 }}
+                  className="relative rounded-2xl overflow-hidden border border-border/30"
                 >
-                  {/* Blurred content */}
-                  <div className="p-5 blur-[7px] opacity-50 pointer-events-none select-none bg-background/40 rounded-2xl">
-                    <h3 className="font-medium text-lg mb-3">Qué hacer ahora mismo</h3>
-                    <div className="space-y-2">
-                      <div className="h-3.5 bg-muted-foreground/20 rounded-full w-4/5" />
-                      <div className="h-3.5 bg-muted-foreground/20 rounded-full w-3/5" />
-                      <div className="h-3.5 bg-muted-foreground/20 rounded-full w-5/6" />
+                  <div className="p-5 blur-[8px] opacity-40 pointer-events-none select-none bg-muted/20">
+                    <h3 className="font-semibold text-base mb-3">Qué hacer ahora mismo</h3>
+                    <div className="space-y-2.5">
+                      <div className="h-3 bg-foreground/10 rounded-full w-4/5" />
+                      <div className="h-3 bg-foreground/10 rounded-full w-3/5" />
+                      <div className="h-3 bg-foreground/10 rounded-full w-5/6" />
                     </div>
-                    <h3 className="font-medium text-lg mt-5 mb-3">Cuándo ir al veterinario</h3>
-                    <div className="space-y-2">
-                      <div className="h-3.5 bg-muted-foreground/20 rounded-full w-full" />
-                      <div className="h-3.5 bg-muted-foreground/20 rounded-full w-2/3" />
+                    <h3 className="font-semibold text-base mt-5 mb-3">Cuándo ir al veterinario</h3>
+                    <div className="space-y-2.5">
+                      <div className="h-3 bg-foreground/10 rounded-full w-full" />
+                      <div className="h-3 bg-foreground/10 rounded-full w-2/3" />
                     </div>
                   </div>
-
-                  {/* Lock overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="bg-background/70 backdrop-blur-[2px] absolute inset-0 rounded-2xl" />
-                    <div className="relative flex flex-col items-center gap-2 text-muted-foreground">
-                      <Lock className="w-7 h-7" />
-                      <span className="text-sm font-medium">Contenido bloqueado</span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground/60">
+                      <Lock className="w-6 h-6" />
+                      <span className="text-xs font-semibold tracking-wide">Contenido bloqueado</span>
                     </div>
                   </div>
                 </motion.div>
               </CardContent>
             </Card>
 
-            {/* Paywall card */}
+            {/* Premium paywall card */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
+              transition={{ delay: 0.75 }}
             >
-              <Card className="border-none overflow-hidden rounded-[2rem] shadow-xl">
-                <div className="bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-0.5 rounded-[2rem]">
-                  <div className="bg-card rounded-[calc(2rem-2px)] p-6 md:p-8 text-center space-y-4">
-                    <div className="inline-flex items-center justify-center p-3 bg-amber-50 rounded-2xl">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                {/* Gradient border */}
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 rounded-3xl" />
+                <div className="relative m-[1.5px] bg-card rounded-[calc(1.5rem-1.5px)] p-6 md:p-8">
+                  {/* Shimmer strip */}
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-300/80 to-transparent" />
+
+                  <div className="text-center space-y-4">
+                    <motion.div
+                      className="inline-flex items-center justify-center p-3 bg-amber-50 rounded-2xl shadow-sm"
+                      animate={{ rotate: [0, -6, 6, -4, 0] }}
+                      transition={{ duration: 1.2, delay: 1, ease: "easeInOut" }}
+                    >
                       <Sparkles className="w-7 h-7 text-amber-500" />
-                    </div>
+                    </motion.div>
+
                     <div>
-                      <h4 className="text-xl font-serif mb-2">Ya sabemos qué le pasa a {data.petName}</h4>
-                      <p className="text-muted-foreground text-sm leading-relaxed max-w-sm mx-auto">
-                        Desbloquea la recomendación completa para saber exactamente qué hacer, qué vigilar y cuándo acudir al veterinario.
+                      <h4 className="text-xl font-serif mb-1.5">Ya sabemos qué le pasa a <span className="text-primary">{data.petName}</span></h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">
+                        Desbloquea la recomendación completa para saber exactamente qué hacer, qué vigilar y cuándo ir al veterinario.
                       </p>
                     </div>
+
                     <Button
                       data-testid="button-unlock"
                       onClick={handleUnlock}
                       disabled={isProcessing}
-                      className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-13 shadow-lg shadow-amber-500/30 hover:-translate-y-0.5 transition-all text-base"
+                      className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-12 shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 transition-all text-sm border-0"
                     >
                       {isProcessing ? (
                         <span className="flex items-center gap-2">
                           <motion.span
-                            className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white block"
+                            className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white block"
                             animate={{ rotate: 360 }}
-                            transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
+                            transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }}
                           />
-                          Procesando...
+                          Procesando pago...
                         </span>
                       ) : (
                         <span className="flex items-center gap-2">
@@ -459,10 +492,10 @@ export function Wizard() {
                         </span>
                       )}
                     </Button>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Pago simulado — sin cargo real</p>
+                    <p className="text-[10px] text-muted-foreground/60 uppercase tracking-[0.15em]">Pago simulado — sin cargo real</p>
                   </div>
                 </div>
-              </Card>
+              </div>
             </motion.div>
           </motion.div>
         )}
@@ -471,55 +504,45 @@ export function Wizard() {
         {step === 6 && diagnosis && (
           <motion.div
             key="step6"
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4 }}
-            className="space-y-6"
+            className="space-y-4"
           >
             <div className="text-center mb-6">
               <motion.div
-                initial={{ scale: 0, rotate: -20 }}
+                initial={{ scale: 0, rotate: -24 }}
                 animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.1 }}
-                className="inline-flex items-center justify-center p-4 bg-emerald-100 rounded-full mb-4"
+                transition={{ type: "spring", stiffness: 320, damping: 18, delay: 0.1 }}
+                className="inline-flex items-center justify-center p-4 bg-emerald-100 rounded-full mb-4 shadow-sm"
               >
                 <CheckCircle2 className="w-9 h-9 text-emerald-600" />
               </motion.div>
-              <motion.h2
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-                className="text-3xl font-serif mb-1"
-              >
+              <motion.h2 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="text-3xl font-serif mb-1">
                 Tu plan de acción
               </motion.h2>
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.35 }}
-                className="text-muted-foreground"
-              >
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="text-muted-foreground text-sm">
                 Pasos claros para ayudar a <span className="font-semibold text-foreground">{data.petName}</span> a sentirse mejor.
               </motion.p>
             </div>
 
             {/* What might be happening */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Card className="border-none shadow-lg bg-primary/5 rounded-2xl overflow-hidden border border-primary/10">
-                <CardContent className="p-6">
-                  <h3 className="text-base font-semibold text-primary mb-2">Qué podría estar pasando</h3>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+              <Card className="border border-primary/15 shadow-md bg-primary/5 rounded-2xl overflow-hidden">
+                <CardContent className="p-5 md:p-6">
+                  <p className="text-[10px] font-bold text-primary/70 uppercase tracking-[0.15em] mb-2">Qué podría estar pasando</p>
                   <p className="text-foreground leading-relaxed text-sm">{diagnosis.explanation}</p>
                 </CardContent>
               </Card>
             </motion.div>
 
             {/* Actions */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }}>
-              <Card className="border-none shadow-lg bg-card/80 rounded-2xl overflow-hidden">
-                <CardContent className="p-6 space-y-2">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-bold">1</div>
-                    <h3 className="text-base font-semibold text-foreground">Qué hacer ahora mismo</h3>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+              <Card className="border border-border/40 shadow-md bg-card rounded-2xl overflow-hidden">
+                <CardContent className="p-5 md:p-6">
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px] font-bold shadow-sm">1</div>
+                    <h3 className="text-sm font-bold text-foreground tracking-wide">Qué hacer ahora mismo</h3>
                   </div>
                   <ul className="space-y-3">
                     {diagnosis.actionableSteps.map((s, i) => (
@@ -527,7 +550,7 @@ export function Wizard() {
                         key={i}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.48 + i * 0.1 }}
+                        transition={{ delay: 0.46 + i * 0.1 }}
                         className="flex gap-3 text-muted-foreground text-sm"
                       >
                         <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
@@ -540,12 +563,12 @@ export function Wizard() {
             </motion.div>
 
             {/* Watch for */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.56 }}>
-              <Card className="border-none shadow-lg bg-card/80 rounded-2xl overflow-hidden">
-                <CardContent className="p-6 space-y-2">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-7 h-7 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs font-bold">2</div>
-                    <h3 className="text-base font-semibold text-foreground">Qué vigilar</h3>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}>
+              <Card className="border border-border/40 shadow-md bg-card rounded-2xl overflow-hidden">
+                <CardContent className="p-5 md:p-6">
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <div className="w-6 h-6 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-[11px] font-bold shadow-sm">2</div>
+                    <h3 className="text-sm font-bold text-foreground tracking-wide">Qué vigilar</h3>
                   </div>
                   <ul className="space-y-3">
                     {diagnosis.watchFor.map((watch, i) => (
@@ -553,7 +576,7 @@ export function Wizard() {
                         key={i}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.62 + i * 0.1 }}
+                        transition={{ delay: 0.58 + i * 0.1 }}
                         className="flex gap-3 text-muted-foreground text-sm"
                       >
                         <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
@@ -566,25 +589,20 @@ export function Wizard() {
             </motion.div>
 
             {/* Vet guidance */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
-              <Card className="border-none shadow-lg rounded-2xl overflow-hidden bg-rose-50 border border-rose-100">
-                <CardContent className="p-6">
-                  <h3 className="text-base font-semibold text-rose-800 flex items-center gap-2 mb-2">
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}>
+              <Card className="border border-rose-200/70 shadow-md rounded-2xl overflow-hidden bg-rose-50/70">
+                <CardContent className="p-5 md:p-6">
+                  <h3 className="text-sm font-bold text-rose-700 flex items-center gap-2 mb-2">
                     <ShieldAlert className="w-4 h-4" />
                     Cuándo ir al veterinario
                   </h3>
-                  <p className="text-rose-700 text-sm leading-relaxed">{diagnosis.vetGuidance}</p>
+                  <p className="text-rose-700/80 text-sm leading-relaxed">{diagnosis.vetGuidance}</p>
                 </CardContent>
               </Card>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.85 }}
-              className="pt-2 text-center"
-            >
-              <Button data-testid="button-reset" variant="ghost" onClick={reset} className="text-muted-foreground hover:text-foreground">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="pt-2 text-center">
+              <Button data-testid="button-reset" variant="ghost" onClick={reset} className="text-muted-foreground hover:text-foreground text-sm">
                 Iniciar una nueva consulta
               </Button>
             </motion.div>

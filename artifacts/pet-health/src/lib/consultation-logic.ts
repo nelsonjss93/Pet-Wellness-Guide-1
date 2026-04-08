@@ -1,4 +1,4 @@
-export type PetType = "Perro" | "Gato";
+export type PetType = "Perro" | "Gato" | "Otro";
 export type Duration = "Empezó hoy" | "Hace unos días" | "Más de una semana";
 export type Appetite = "Sí, con normalidad" | "Menos de lo habitual" | "No come nada";
 export type RiskLevel = "Bajo" | "Medio" | "Alto";
@@ -6,6 +6,7 @@ export type RiskLevel = "Bajo" | "Medio" | "Alto";
 export interface ConsultationData {
   petName: string;
   petType: PetType;
+  customPetType?: string;
   description: string;
   duration?: Duration;
   appetite?: Appetite;
@@ -23,7 +24,10 @@ export interface Diagnosis {
 
 export function evaluateSymptoms(data: ConsultationData): Diagnosis {
   const text = data.description.toLowerCase();
-  const petLabel = data.petType === "Perro" ? "perro" : "gato";
+  const petLabel =
+    data.petType === "Perro" ? "perro"
+    : data.petType === "Gato" ? "gato"
+    : (data.customPetType?.toLowerCase() || "mascota");
 
   let riskLevel: RiskLevel = "Medio";
   if (data.appetite === "Sí, con normalidad" && data.duration === "Empezó hoy") {
