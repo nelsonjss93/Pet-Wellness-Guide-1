@@ -652,12 +652,43 @@ export function Wizard() {
               </Card>
             </motion.div>
 
+            {/* Medium-term plan */}
+            {diagnosis.mediumTermPlan && diagnosis.mediumTermPlan.length > 0 && (
+              <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+                <Card className="border border-primary/20 shadow-md rounded-2xl overflow-hidden bg-primary/[0.03]">
+                  <CardContent className="p-5 md:p-6">
+                    <div className="flex items-center gap-2.5 mb-4">
+                      <div className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[11px] font-bold shadow-sm">2</div>
+                      <div>
+                        <h3 className="text-sm font-bold text-foreground tracking-wide">Plan a mediano plazo</h3>
+                        <p className="text-[11px] text-muted-foreground">Próximas 2–6 semanas</p>
+                      </div>
+                    </div>
+                    <ul className="space-y-3">
+                      {diagnosis.mediumTermPlan.map((step, i) => (
+                        <motion.li
+                          key={i}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.56 + i * 0.08 }}
+                          className="flex gap-3 text-muted-foreground text-sm"
+                        >
+                          <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">{i + 1}</div>
+                          <span className="leading-relaxed">{step}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
             {/* Watch for */}
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.62 }}>
               <Card className="border border-border/40 shadow-md bg-card rounded-2xl overflow-hidden">
                 <CardContent className="p-5 md:p-6">
                   <div className="flex items-center gap-2.5 mb-4">
-                    <div className="w-6 h-6 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-[11px] font-bold shadow-sm">2</div>
+                    <div className="w-6 h-6 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-[11px] font-bold shadow-sm">3</div>
                     <h3 className="text-sm font-bold text-foreground tracking-wide">Qué vigilar</h3>
                   </div>
                   <ul className="space-y-3">
@@ -679,7 +710,7 @@ export function Wizard() {
             </motion.div>
 
             {/* Vet guidance */}
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }}>
               <Card className="border border-rose-200/70 shadow-md rounded-2xl overflow-hidden bg-rose-50/70">
                 <CardContent className="p-5 md:p-6">
                   <h3 className="text-sm font-bold text-rose-700 flex items-center gap-2 mb-2">

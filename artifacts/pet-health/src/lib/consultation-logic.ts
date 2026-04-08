@@ -18,6 +18,7 @@ export interface Diagnosis {
   riskLevel: RiskLevel;
   explanation: string;
   actionableSteps: string[];
+  mediumTermPlan?: string[];
   watchFor: string[];
   vetGuidance: string;
 }
