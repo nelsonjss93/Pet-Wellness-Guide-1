@@ -1,21 +1,51 @@
 import { useState, useEffect, useRef } from "react";
-import { ArrowRight, Star, Shield, Clock, CheckCircle, ChevronDown, Menu, X, Stethoscope, Package, HeartPulse, Zap, Phone } from "lucide-react";
+import {
+  ArrowRight, Star, Shield, Clock, CheckCircle, ChevronDown,
+  Menu, X, Stethoscope, Package, HeartPulse, Zap, Sparkles, Leaf
+} from "lucide-react";
 import { motion, useInView } from "framer-motion";
 
 interface LandingProps {
   onStart: (category?: string) => void;
 }
 
-/* ── Shared fade-in animation ────────────────────────────── */
+/* ── Tokens de color ─────────────────────────────────────── */
+const C = {
+  bg:          "#FAFAF7",        // crema cálido
+  bgMint:      "#F2FAF4",        // menta muy pálido
+  bgPeach:     "#FEF6F0",        // durazno muy pálido
+  bgLavender:  "#F5F2FB",        // lavanda muy pálido
+  bgSky:       "#F0F7FE",        // azul cielo pálido
+  bgAmber:     "#FEF9EC",        // ámbar muy pálido
+  primary:     "#4A9B5F",        // verde salvia
+  primaryHov:  "#3A7D4B",        // verde salvia oscuro
+  primaryPale: "#E8F5EC",        // verde salvia pálido
+  coral:       "#F07B52",        // coral cálido
+  coralPale:   "#FDEEE8",        // coral pálido
+  lavender:    "#9B8DC4",        // lavanda suave
+  lavPale:     "#EEEAF8",        // lavanda pálida
+  sky:         "#5BAED6",        // azul cielo
+  skyPale:     "#E8F4FC",        // azul cielo pálido
+  amber:       "#D4942A",        // ámbar
+  amberPale:   "#FEF3D7",        // ámbar pálido
+  text:        "#1A2B1D",        // texto principal (bosque oscuro)
+  textMed:     "#4A6350",        // texto medio
+  textLight:   "#8BA08D",        // texto claro
+  border:      "rgba(74,155,95,0.12)",
+  shadow:      "0 4px 24px rgba(26,43,29,0.07)",
+  shadowLg:    "0 12px 48px rgba(26,43,29,0.12)",
+};
+
+/* ── Fade-in animation ───────────────────────────────────── */
 function FadeIn({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const inView = useInView(ref, { once: true, margin: "-60px" });
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -40,42 +70,47 @@ function Nav({ onStart }: { onStart: () => void }) {
     <header
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
-        background: scrolled ? "rgba(5,12,7,0.92)" : "transparent",
+        background: scrolled ? "rgba(250,250,247,0.94)" : "transparent",
         backdropFilter: scrolled ? "blur(16px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.06)" : "none",
+        borderBottom: scrolled ? `1px solid ${C.border}` : "none",
+        boxShadow: scrolled ? "0 2px 20px rgba(26,43,29,0.06)" : "none",
       }}
     >
       <nav className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo */}
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#22c55e] flex items-center justify-center">
-            <span className="text-black font-bold text-sm font-serif italic">P</span>
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: C.primary }}>
+            <span className="text-white font-bold text-sm font-serif italic">P</span>
           </div>
-          <span className="text-white font-semibold text-lg tracking-tight">PawGuide</span>
+          <span className="font-bold text-lg tracking-tight" style={{ color: C.text }}>PawGuide</span>
         </div>
 
+        {/* Links */}
         <div className="hidden md:flex items-center gap-8">
           {links.map((l) => (
-            <a key={l} href="#" className="text-sm text-white/60 hover:text-white transition-colors">{l}</a>
+            <a key={l} href="#" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: C.textMed }}>{l}</a>
           ))}
         </div>
 
+        {/* CTA */}
         <div className="flex items-center gap-3">
           <button
             onClick={onStart}
-            className="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-black bg-[#22c55e] hover:bg-[#16a34a] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
+            style={{ background: C.primary, boxShadow: "0 4px 16px rgba(74,155,95,0.35)" }}
           >
             Iniciar consulta
           </button>
-          <button className="md:hidden text-white" onClick={() => setMobileOpen(!mobileOpen)}>
+          <button className="md:hidden" onClick={() => setMobileOpen(!mobileOpen)} style={{ color: C.text }}>
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </nav>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/10 px-6 py-4 space-y-3" style={{ background: "rgba(5,12,7,0.97)" }}>
-          {links.map((l) => <a key={l} href="#" className="block text-white/70 py-1.5 text-sm">{l}</a>)}
-          <button onClick={onStart} className="w-full mt-2 py-3 rounded-full text-sm font-semibold text-black bg-[#22c55e]">
+        <div className="md:hidden border-t px-6 py-4 space-y-3" style={{ borderColor: C.border, background: "rgba(250,250,247,0.98)" }}>
+          {links.map((l) => <a key={l} href="#" className="block py-1.5 text-sm" style={{ color: C.textMed }}>{l}</a>)}
+          <button onClick={onStart} className="w-full mt-2 py-3 rounded-full text-sm font-semibold text-white" style={{ background: C.primary }}>
             Iniciar consulta
           </button>
         </div>
@@ -86,124 +121,114 @@ function Nav({ onStart }: { onStart: () => void }) {
 
 /* ── Hero ────────────────────────────────────────────────── */
 const CATEGORIES = [
-  {
-    id: "urgente",
-    label: "Consulta Urgente",
-    description: "Síntomas que preocupan hoy",
-    image: "/hero-dog.png",
-    tag: "Respuesta en minutos",
-  },
-  {
-    id: "piel",
-    label: "Dermatología & Piel",
-    description: "Picazón, alergias, ronchas",
-    image: "/hero-cat.png",
-    tag: "Muy frecuente",
-  },
-  {
-    id: "bienestar",
-    label: "Bienestar & Prevención",
-    description: "Controles, vacunas, desparasitación",
-    image: "/service-consult.png",
-    tag: "Recomendado mensual",
-  },
-  {
-    id: "nutricion",
-    label: "Nutrición & Productos",
-    description: "Dieta, suplementos, peso ideal",
-    image: "/service-products.png",
-    tag: "Con entrega a domicilio",
-  },
+  { id: "urgente", label: "Consulta Urgente", description: "Síntomas que preocupan hoy", image: "/hero-dog.png", tag: "Rápido", accent: C.coral, accentPale: C.coralPale },
+  { id: "piel", label: "Dermatología & Piel", description: "Picazón, alergias, ronchas", image: "/hero-cat.png", tag: "Muy frecuente", accent: C.lavender, accentPale: C.lavPale },
+  { id: "bienestar", label: "Bienestar & Prevención", description: "Controles, vacunas, desparasitación", image: "/service-consult.png", tag: "Recomendado", accent: C.primary, accentPale: C.primaryPale },
+  { id: "nutricion", label: "Nutrición & Productos", description: "Dieta, suplementos, peso ideal", image: "/service-products.png", tag: "Con entrega", accent: C.amber, accentPale: C.amberPale },
 ];
 
 function Hero({ onStart }: { onStart: (cat: string) => void }) {
   return (
     <section
       className="relative min-h-screen flex flex-col justify-end pt-16 pb-0"
-      style={{ background: "linear-gradient(180deg, #050C07 0%, #060F0A 100%)" }}
+      style={{
+        background: `linear-gradient(135deg, ${C.bgMint} 0%, ${C.bg} 50%, ${C.bgPeach} 100%)`,
+      }}
     >
-      {/* Ambient glow */}
+      {/* Soft blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full opacity-20"
-          style={{ background: "radial-gradient(ellipse, #22c55e 0%, transparent 70%)", filter: "blur(80px)" }} />
+        <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full opacity-40"
+          style={{ background: `radial-gradient(ellipse, ${C.coralPale}, transparent 70%)`, filter: "blur(60px)" }} />
+        <div className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full opacity-50"
+          style={{ background: `radial-gradient(ellipse, ${C.primaryPale}, transparent 70%)`, filter: "blur(60px)" }} />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 pb-0 w-full">
-        {/* Eyebrow */}
+        {/* Stars */}
         <FadeIn delay={0.1}>
           <div className="flex items-center gap-2 mb-6">
             <div className="flex">
-              {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5 fill-[#22c55e] text-[#22c55e]" />)}
+              {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5" style={{ fill: C.amber, color: C.amber }} />)}
             </div>
-            <span className="text-white/50 text-sm">Más de 8,000 dueños en Perú confían en PawGuide</span>
+            <span className="text-sm font-medium" style={{ color: C.textMed }}>Más de 8,000 dueños en Perú</span>
           </div>
         </FadeIn>
 
-        {/* Main headline */}
-        <FadeIn delay={0.2}>
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-['DM_Serif_Display',serif] text-white leading-[0.95] tracking-tight mb-6 max-w-4xl">
+        {/* Headline */}
+        <FadeIn delay={0.15}>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-['DM_Serif_Display',serif] leading-[0.92] tracking-tight mb-6 max-w-4xl" style={{ color: C.text }}>
             Salud veterinaria,<br />
-            <span className="text-[#22c55e]">redefinida</span><br />
+            <span style={{ color: C.primary }}>redefinida</span><br />
             para tu mascota.
           </h1>
         </FadeIn>
 
-        <FadeIn delay={0.3}>
-          <p className="text-white/50 text-lg md:text-xl mb-10 max-w-xl leading-relaxed">
+        <FadeIn delay={0.22}>
+          <p className="text-lg md:text-xl mb-10 max-w-xl leading-relaxed" style={{ color: C.textMed }}>
             Orientación veterinaria profesional en línea — directa, sin salas de espera, guiada por IA y revisada por veterinarios certificados.
           </p>
         </FadeIn>
 
-        <FadeIn delay={0.4}>
-          <div className="flex items-center gap-4 mb-14">
+        <FadeIn delay={0.28}>
+          <div className="flex items-center gap-4 flex-wrap mb-14">
             <button
               onClick={() => onStart("")}
-              className="flex items-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-black bg-[#22c55e] hover:bg-[#16a34a] transition-all shadow-lg shadow-green-900/40 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]"
+              className="flex items-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
+              style={{ background: C.primary, boxShadow: "0 8px 32px rgba(74,155,95,0.35)" }}
             >
               Iniciar consulta gratis
               <ArrowRight className="w-4 h-4" />
             </button>
-            <span className="text-white/30 text-sm">Sin registro · Sin tarjeta</span>
+            <span className="text-sm" style={{ color: C.textLight }}>Sin registro · Sin tarjeta</span>
           </div>
         </FadeIn>
 
         {/* Category cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {CATEGORIES.map((cat, i) => (
-            <FadeIn key={cat.id} delay={0.45 + i * 0.08}>
+            <FadeIn key={cat.id} delay={0.32 + i * 0.07}>
               <button
                 onClick={() => onStart(cat.id)}
-                className="group relative overflow-hidden rounded-2xl text-left transition-all hover:scale-[1.02] hover:shadow-2xl"
-                style={{ height: "280px" }}
+                className="group relative overflow-hidden rounded-2xl text-left transition-all hover:scale-[1.02]"
+                style={{ height: "300px", boxShadow: C.shadow }}
               >
                 <img
                   src={cat.image}
                   alt={cat.label}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
+                {/* Light gradient overlay */}
+                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(26,43,29,0.72) 0%, rgba(26,43,29,0.05) 55%, transparent 100%)" }} />
+
+                {/* Tag */}
                 <div className="absolute top-3 left-3">
-                  <span className="text-xs font-medium px-2.5 py-1 rounded-full text-white/80 backdrop-blur-md border border-white/10"
-                    style={{ background: "rgba(0,0,0,0.4)" }}>
+                  <span
+                    className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                    style={{ background: cat.accentPale, color: cat.accent }}
+                  >
                     {cat.tag}
                   </span>
                 </div>
+
+                {/* Text */}
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <p className="text-white font-semibold text-sm leading-tight mb-0.5">{cat.label}</p>
-                  <p className="text-white/50 text-xs">{cat.description}</p>
+                  <p className="text-white/65 text-xs">{cat.description}</p>
                 </div>
-                <div className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/10 backdrop-blur flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all group-hover:scale-110">
-                  <ArrowRight className="w-3 h-3 text-white" />
+
+                {/* Arrow */}
+                <div className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-white/90">
+                  <ArrowRight className="w-3 h-3" style={{ color: cat.accent }} />
                 </div>
               </button>
             </FadeIn>
           ))}
         </div>
 
-        {/* Scroll hint */}
-        <div className="flex justify-center py-8">
+        {/* Scroll indicator */}
+        <div className="flex justify-center py-10">
           <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8 }}>
-            <ChevronDown className="w-5 h-5 text-white/20" />
+            <ChevronDown className="w-5 h-5" style={{ color: C.textLight }} />
           </motion.div>
         </div>
       </div>
@@ -219,7 +244,7 @@ const TRUST_ITEMS = [
   "Disponible 24/7",
   "Entrega de productos",
   "Diagnóstico con IA",
-  "Perú & Latinoamérica",
+  "Perú & LatAm",
   "Sin filas · Sin esperas",
 ];
 
@@ -227,12 +252,12 @@ function TrustTicker() {
   return (
     <div
       className="border-y overflow-hidden py-4"
-      style={{ borderColor: "rgba(255,255,255,0.07)", background: "rgba(0,0,0,0.3)" }}
+      style={{ borderColor: C.border, background: C.primaryPale }}
     >
       <div className="flex whitespace-nowrap" style={{ animation: "ticker 22s linear infinite" }}>
         {[...TRUST_ITEMS, ...TRUST_ITEMS].map((item, i) => (
-          <span key={i} className="inline-flex items-center gap-3 px-8 text-sm font-medium text-white/40">
-            <span className="w-1 h-1 rounded-full bg-[#22c55e] shrink-0" />
+          <span key={i} className="inline-flex items-center gap-3 px-8 text-sm font-semibold" style={{ color: C.primary }}>
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: C.coral }} />
             {item}
           </span>
         ))}
@@ -244,54 +269,66 @@ function TrustTicker() {
 /* ── Service section ─────────────────────────────────────── */
 interface ServiceSectionProps {
   eyebrow: string;
+  eyebrowColor?: string;
   headline: string;
   body: string;
   features: string[];
+  featureColor?: string;
   cta: string;
+  ctaColor?: string;
   image: string;
   reverse?: boolean;
+  bg?: string;
   onStart: () => void;
-  tag?: string;
+  pillText?: string;
+  pillColor?: string;
+  pillBg?: string;
 }
 
-function ServiceSection({ eyebrow, headline, body, features, cta, image, reverse, onStart, tag }: ServiceSectionProps) {
+function ServiceSection({
+  eyebrow, eyebrowColor = C.primary, headline, body, features, featureColor = C.primary,
+  cta, ctaColor = C.primary, image, reverse, bg = C.bg, onStart,
+  pillText, pillColor = C.textLight, pillBg = C.primaryPale,
+}: ServiceSectionProps) {
   return (
-    <section className="border-b" style={{ borderColor: "rgba(255,255,255,0.06)", background: "#060F0A" }}>
-      <div className={`max-w-7xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-12 items-center ${reverse ? "md:[&>*:first-child]:order-2" : ""}`}>
-        {/* Text */}
-        <FadeIn className="space-y-6">
+    <section className="border-b" style={{ borderColor: C.border, background: bg }}>
+      <div className={`max-w-7xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-16 items-center ${reverse ? "md:[&>*:first-child]:order-2" : ""}`}>
+        <FadeIn className="space-y-7">
           <div className="space-y-2">
-            <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#22c55e]">{eyebrow}</span>
-            {tag && (
+            <span className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: eyebrowColor }}>{eyebrow}</span>
+            {pillText && (
               <div>
-                <span className="inline-block text-xs px-3 py-1 rounded-full border border-white/10 text-white/40">{tag}</span>
+                <span className="inline-block text-xs font-medium px-3 py-1 rounded-full" style={{ background: pillBg, color: pillColor }}>{pillText}</span>
               </div>
             )}
           </div>
-          <h2 className="text-3xl md:text-4xl font-['DM_Serif_Display',serif] text-white leading-tight">{headline}</h2>
-          <p className="text-white/50 leading-relaxed text-base">{body}</p>
-          <ul className="space-y-3">
+          <h2 className="text-3xl md:text-[2.6rem] font-['DM_Serif_Display',serif] leading-tight" style={{ color: C.text }}>{headline}</h2>
+          <p className="leading-relaxed" style={{ color: C.textMed }}>{body}</p>
+          <ul className="space-y-3.5">
             {features.map((f) => (
               <li key={f} className="flex items-start gap-3">
-                <CheckCircle className="w-4 h-4 text-[#22c55e] mt-0.5 shrink-0" />
-                <span className="text-white/70 text-sm">{f}</span>
+                <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5" style={{ background: featureColor + "20" }}>
+                  <CheckCircle className="w-3 h-3" style={{ color: featureColor }} />
+                </div>
+                <span className="text-sm leading-snug" style={{ color: C.textMed }}>{f}</span>
               </li>
             ))}
           </ul>
           <button
             onClick={onStart}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-black bg-[#22c55e] hover:bg-[#16a34a] transition-all"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
+            style={{ background: ctaColor, boxShadow: `0 6px 24px ${ctaColor}44` }}
           >
             {cta}
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </FadeIn>
 
-        {/* Image */}
-        <FadeIn delay={0.15}>
-          <div className="relative rounded-2xl overflow-hidden" style={{ height: "520px" }}>
+        <FadeIn delay={0.12}>
+          <div className="relative rounded-3xl overflow-hidden" style={{ height: "540px", boxShadow: C.shadowLg }}>
             <img src={image} alt={headline} className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(6,15,10,0.4) 0%, transparent 60%)" }} />
+            {/* Subtle overlay */}
+            <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${bg}33 0%, transparent 50%)` }} />
           </div>
         </FadeIn>
       </div>
@@ -299,57 +336,75 @@ function ServiceSection({ eyebrow, headline, body, features, cta, image, reverse
   );
 }
 
+/* ── Stats bar ───────────────────────────────────────────── */
+const STATS = [
+  { value: "8,000+", label: "Consultas atendidas", color: C.primary },
+  { value: "4.9 / 5", label: "Satisfacción promedio", color: C.coral },
+  { value: "< 3 min", label: "Tiempo de análisis", color: C.lavender },
+  { value: "100%", label: "Veterinarios certificados", color: C.amber },
+];
+
+function StatsBar() {
+  return (
+    <section className="border-b py-16" style={{ borderColor: C.border, background: "white" }}>
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x" style={{ borderColor: C.border }}>
+          {STATS.map((s, i) => (
+            <FadeIn key={s.label} delay={i * 0.08} className="text-center px-8 py-4 space-y-1.5">
+              <p className="text-4xl font-['DM_Serif_Display',serif]" style={{ color: s.color }}>{s.value}</p>
+              <p className="text-sm" style={{ color: C.textLight }}>{s.label}</p>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ── How it works ────────────────────────────────────────── */
 const STEPS = [
-  {
-    n: "01",
-    icon: HeartPulse,
-    title: "Describes los síntomas",
-    body: "Cuéntanos qué pasa con tu mascota en 2 minutos. No necesitas saber medicina — solo descríbelo como se lo contarías a un amigo.",
-  },
-  {
-    n: "02",
-    icon: Zap,
-    title: "La IA analiza y un veterinario revisa",
-    body: "Nuestro sistema analiza los síntomas con IA entrenada en miles de casos, y un veterinario certificado valida el resultado.",
-  },
-  {
-    n: "03",
-    icon: Package,
-    title: "Recibes tu plan personalizado",
-    body: "Obtienes pasos concretos para hoy, un plan a mediano plazo, y productos recomendados — entregados en casa si los necesitas.",
-  },
+  { n: "01", icon: HeartPulse, title: "Describes los síntomas", body: "Cuéntanos qué pasa con tu mascota en 2 minutos. Sin tecnicismos — solo descríbelo como se lo contarías a un amigo.", color: C.coral, bg: C.coralPale },
+  { n: "02", icon: Zap, title: "La IA analiza, el vet revisa", body: "Nuestro sistema analiza los síntomas con IA veterinaria entrenada en miles de casos, y un profesional certificado valida el resultado.", color: C.lavender, bg: C.lavPale },
+  { n: "03", icon: Package, title: "Recibes tu plan personalizado", body: "Pasos concretos para hoy, un plan a mediano plazo, y productos recomendados — con entrega a domicilio si los necesitas.", color: C.primary, bg: C.primaryPale },
 ];
 
 function HowItWorks({ onStart }: { onStart: () => void }) {
   return (
-    <section className="border-b py-24" style={{ borderColor: "rgba(255,255,255,0.06)", background: "#060F0A" }}>
+    <section className="border-b py-24" style={{ borderColor: C.border, background: C.bgMint }}>
       <div className="max-w-7xl mx-auto px-6">
-        <FadeIn className="mb-16 text-center">
-          <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#22c55e] block mb-3">Proceso</span>
-          <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif] text-white">Así de simple</h2>
+        <FadeIn className="mb-14 text-center">
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.primary }}>Proceso</span>
+          <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif]" style={{ color: C.text }}>Así de simple</h2>
         </FadeIn>
-        <div className="grid md:grid-cols-3 gap-px" style={{ background: "rgba(255,255,255,0.06)" }}>
+
+        <div className="grid md:grid-cols-3 gap-6">
           {STEPS.map((step, i) => {
             const Icon = step.icon;
             return (
-              <FadeIn key={step.n} delay={i * 0.1} className="p-10 space-y-5" style={{ background: "#060F0A" }}>
-                <div className="flex items-center justify-between">
-                  <span className="text-5xl font-['DM_Serif_Display',serif] text-white/10">{step.n}</span>
-                  <div className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-[#22c55e]" />
+              <FadeIn key={step.n} delay={i * 0.1}>
+                <div
+                  className="rounded-2xl p-8 h-full space-y-5"
+                  style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-5xl font-['DM_Serif_Display',serif]" style={{ color: step.color + "30" }}>{step.n}</span>
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: step.bg }}>
+                      <Icon className="w-5 h-5" style={{ color: step.color }} />
+                    </div>
                   </div>
+                  <h3 className="text-lg font-bold" style={{ color: C.text }}>{step.title}</h3>
+                  <p className="text-sm leading-relaxed" style={{ color: C.textMed }}>{step.body}</p>
                 </div>
-                <h3 className="text-lg font-semibold text-white">{step.title}</h3>
-                <p className="text-white/40 text-sm leading-relaxed">{step.body}</p>
               </FadeIn>
             );
           })}
         </div>
-        <FadeIn delay={0.3} className="mt-10 text-center">
+
+        <FadeIn delay={0.35} className="mt-12 text-center">
           <button
             onClick={onStart}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-black bg-[#22c55e] hover:bg-[#16a34a] transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02]"
+            style={{ background: C.primary, boxShadow: "0 8px 32px rgba(74,155,95,0.3)" }}
           >
             Empezar ahora — es gratis
             <ArrowRight className="w-4 h-4" />
@@ -366,50 +421,66 @@ const REVIEWS = [
     name: "Claudia M.",
     location: "Lima, Perú",
     pet: "Luna — Golden Retriever, 4 años",
-    text: "Mi perra llevaba días rascándose las orejas. Llené el formulario en 2 minutos y en menos de media hora ya tenía un plan claro. El veterinario que revisó fue súper específico, me recomendó el Malaseb y funcionó a la primera.",
-    rating: 5,
+    text: "Mi perra llevaba días rascándose las orejas. Llené el formulario en 2 minutos y en menos de media hora ya tenía un plan claro. Recomendaron el Malaseb y funcionó a la primera.",
+    accent: C.coral,
+    accentPale: C.coralPale,
+    icon: "🐕",
   },
   {
     name: "Rodrigo V.",
     location: "Arequipa, Perú",
     pet: "Michi — Gato atigrado, 2 años",
-    text: "Pensé que sería otra app genérica. Me sorprendió lo detallado que fue el análisis. Detectaron que probablemente era una alergia alimentaria, nos dieron un plan de eliminación que funcionó. Ahora lo uso mensualmente como control.",
-    rating: 5,
+    text: "Me sorprendió lo detallado que fue el análisis. Detectaron que era alergia alimentaria y nos dieron un plan de eliminación que funcionó perfecto. Ahora lo uso mensualmente.",
+    accent: C.lavender,
+    accentPale: C.lavPale,
+    icon: "🐈",
   },
   {
     name: "Paola R.",
     location: "Trujillo, Perú",
     pet: "Max — Labrador, 6 años",
-    text: "Max estaba renco de la pata y yo sin saber si llevarlo al veterinario o esperar. PawGuide me dijo exactamente qué observar, qué dar para el dolor (OTC) y cuándo sí necesitaba consulta presencial. Fue como hablar con un amigo veterinario.",
-    rating: 5,
+    text: "Max estaba renco y yo sin saber si llevar al vet o esperar. PawGuide me dijo exactamente qué observar, qué dar para el dolor y cuándo sí necesitaba consulta presencial.",
+    accent: C.primary,
+    accentPale: C.primaryPale,
+    icon: "🐕‍🦺",
   },
 ];
 
 function Testimonials() {
   return (
-    <section className="border-b py-24" style={{ borderColor: "rgba(255,255,255,0.06)", background: "#060F0A" }}>
+    <section className="border-b py-24" style={{ borderColor: C.border, background: C.bg }}>
       <div className="max-w-7xl mx-auto px-6">
         <FadeIn className="mb-14">
-          <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#22c55e] block mb-3">Testimonios</span>
-          <h2 className="text-3xl md:text-4xl font-['DM_Serif_Display',serif] text-white max-w-lg">Lo que dicen nuestros dueños</h2>
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.coral }}>Testimonios</span>
+          <h2 className="text-3xl md:text-4xl font-['DM_Serif_Display',serif] max-w-lg" style={{ color: C.text }}>
+            Lo que dicen nuestros dueños
+          </h2>
         </FadeIn>
-        <div className="grid md:grid-cols-3 gap-5">
+
+        <div className="grid md:grid-cols-3 gap-6">
           {REVIEWS.map((r, i) => (
             <FadeIn key={r.name} delay={i * 0.1}>
               <div
-                className="p-7 rounded-2xl h-full flex flex-col gap-5"
-                style={{ background: "#0A1810", border: "1px solid rgba(255,255,255,0.07)" }}
+                className="p-8 rounded-2xl h-full flex flex-col gap-5"
+                style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}
               >
-                <div className="flex">
-                  {Array.from({ length: r.rating }).map((_, j) => (
-                    <Star key={j} className="w-3.5 h-3.5 fill-[#22c55e] text-[#22c55e]" />
-                  ))}
+                {/* Stars */}
+                <div className="flex gap-0.5">
+                  {[1,2,3,4,5].map(j => <Star key={j} className="w-4 h-4" style={{ fill: C.amber, color: C.amber }} />)}
                 </div>
-                <p className="text-white/70 text-sm leading-relaxed flex-1">"{r.text}"</p>
-                <div className="border-t pt-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                  <p className="text-white font-semibold text-sm">{r.name}</p>
-                  <p className="text-white/30 text-xs mt-0.5">{r.pet}</p>
-                  <p className="text-white/20 text-xs">{r.location}</p>
+
+                {/* Quote */}
+                <p className="text-sm leading-relaxed flex-1" style={{ color: C.textMed }}>"{r.text}"</p>
+
+                {/* Person */}
+                <div className="flex items-center gap-3 pt-2 border-t" style={{ borderColor: C.border }}>
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl" style={{ background: r.accentPale }}>
+                    {r.icon}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm" style={{ color: C.text }}>{r.name}</p>
+                    <p className="text-xs" style={{ color: C.textLight }}>{r.pet} · {r.location}</p>
+                  </div>
                 </div>
               </div>
             </FadeIn>
@@ -420,25 +491,37 @@ function Testimonials() {
   );
 }
 
-/* ── Stats bar ───────────────────────────────────────────── */
-const STATS = [
-  { value: "8,000+", label: "Consultas atendidas" },
-  { value: "4.9/5", label: "Satisfacción promedio" },
-  { value: "< 3 min", label: "Tiempo de análisis" },
-  { value: "100%", label: "Veterinarios certificados" },
+/* ── Servicios extra mini ─────────────────────────────────── */
+const EXTRAS = [
+  { icon: Sparkles, title: "Análisis IA veterinaria", body: "Motor de IA entrenado con miles de casos clínicos reales en perros y gatos.", color: C.lavender, bg: C.lavPale },
+  { icon: Stethoscope, title: "Veterinario certificado", body: "Cada diagnóstico es revisado y validado por un profesional colegiado.", color: C.primary, bg: C.primaryPale },
+  { icon: Package, title: "Productos reales", body: "Recomendamos marcas disponibles en Perú: Frontline, Malaseb, FortiFlora y más.", color: C.coral, bg: C.coralPale },
+  { icon: Leaf, title: "Seguimiento incluido", body: "Tu plan incluye qué hacer hoy, esta semana y en los próximos dos meses.", color: C.amber, bg: C.amberPale },
 ];
 
-function StatsBar() {
+function ServiceExtras() {
   return (
-    <section className="border-b py-16" style={{ borderColor: "rgba(255,255,255,0.06)", background: "#08120C" }}>
+    <section className="border-b py-20" style={{ borderColor: C.border, background: "white" }}>
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {STATS.map((s, i) => (
-            <FadeIn key={s.label} delay={i * 0.08} className="text-center space-y-1">
-              <p className="text-3xl md:text-4xl font-['DM_Serif_Display',serif] text-white">{s.value}</p>
-              <p className="text-white/40 text-sm">{s.label}</p>
-            </FadeIn>
-          ))}
+        <FadeIn className="mb-12 text-center">
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.lavender }}>Características</span>
+          <h2 className="text-3xl md:text-4xl font-['DM_Serif_Display',serif]" style={{ color: C.text }}>Todo en un solo lugar</h2>
+        </FadeIn>
+        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-5">
+          {EXTRAS.map((e, i) => {
+            const Icon = e.icon;
+            return (
+              <FadeIn key={e.title} delay={i * 0.08}>
+                <div className="p-7 rounded-2xl space-y-4 h-full" style={{ background: e.bg, border: `1px solid ${e.color}22` }}>
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: "white" }}>
+                    <Icon className="w-5 h-5" style={{ color: e.color }} />
+                  </div>
+                  <h3 className="font-bold text-sm" style={{ color: C.text }}>{e.title}</h3>
+                  <p className="text-xs leading-relaxed" style={{ color: C.textMed }}>{e.body}</p>
+                </div>
+              </FadeIn>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -450,36 +533,47 @@ function FinalCTA({ onStart }: { onStart: () => void }) {
   return (
     <section
       className="py-32 relative overflow-hidden"
-      style={{ background: "#060F0A" }}
+      style={{ background: `linear-gradient(135deg, ${C.primaryPale} 0%, ${C.bgPeach} 100%)` }}
     >
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] opacity-15"
-          style={{ background: "radial-gradient(ellipse, #22c55e, transparent 70%)", filter: "blur(60px)" }} />
-      </div>
+      {/* Decorative circles */}
+      <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-30 translate-x-1/3 -translate-y-1/2"
+        style={{ background: C.coralPale, filter: "blur(40px)" }} />
+      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full opacity-30 -translate-x-1/3 translate-y-1/2"
+        style={{ background: C.primaryPale, filter: "blur(40px)" }} />
+
       <div className="relative z-10 max-w-3xl mx-auto px-6 text-center space-y-6">
         <FadeIn>
-          <h2 className="text-4xl md:text-6xl font-['DM_Serif_Display',serif] text-white leading-tight">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold"
+            style={{ background: C.coralPale, color: C.coral }}>
+            🐾 Disponible para Perú y toda LatAm
+          </div>
+          <h2 className="text-4xl md:text-6xl font-['DM_Serif_Display',serif] leading-tight" style={{ color: C.text }}>
             Tu mascota merece la mejor atención. Empieza hoy.
           </h2>
         </FadeIn>
         <FadeIn delay={0.1}>
-          <p className="text-white/40 text-lg">Sin registro. Sin tarjeta de crédito. Resultados en minutos.</p>
+          <p className="text-base md:text-lg" style={{ color: C.textMed }}>Sin registro. Sin tarjeta de crédito. Resultados en minutos.</p>
         </FadeIn>
         <FadeIn delay={0.2} className="flex items-center justify-center gap-4 flex-wrap">
           <button
             onClick={onStart}
-            className="flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-black bg-[#22c55e] hover:bg-[#16a34a] transition-all shadow-xl shadow-green-900/30 hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
+            style={{ background: C.primary, boxShadow: "0 10px 40px rgba(74,155,95,0.35)" }}
           >
             Iniciar consulta gratuita
             <ArrowRight className="w-4 h-4" />
           </button>
         </FadeIn>
         <FadeIn delay={0.3}>
-          <div className="flex items-center justify-center gap-6 pt-2">
-            {[Shield, Clock, Stethoscope].map((Icon, i) => (
-              <div key={i} className="flex items-center gap-1.5 text-white/25 text-xs">
-                <Icon className="w-3.5 h-3.5" />
-                <span>{["100% seguro", "Respuesta rápida", "Vet certificado"][i]}</span>
+          <div className="flex items-center justify-center gap-6 pt-2 flex-wrap">
+            {[
+              { icon: Shield, text: "100% seguro" },
+              { icon: Clock, text: "Respuesta rápida" },
+              { icon: Stethoscope, text: "Vet certificado" },
+            ].map(({ icon: Icon, text }) => (
+              <div key={text} className="flex items-center gap-1.5 text-xs" style={{ color: C.textMed }}>
+                <Icon className="w-3.5 h-3.5" style={{ color: C.primary }} />
+                <span>{text}</span>
               </div>
             ))}
           </div>
@@ -492,20 +586,20 @@ function FinalCTA({ onStart }: { onStart: () => void }) {
 /* ── Footer ──────────────────────────────────────────────── */
 function Footer() {
   return (
-    <footer className="border-t py-10" style={{ borderColor: "rgba(255,255,255,0.06)", background: "#040A06" }}>
+    <footer className="border-t py-10" style={{ borderColor: C.border, background: "white" }}>
       <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-[#22c55e] flex items-center justify-center">
-            <span className="text-black font-bold text-xs font-serif italic">P</span>
+          <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: C.primary }}>
+            <span className="text-white font-bold text-xs font-serif italic">P</span>
           </div>
-          <span className="text-white/60 text-sm font-medium">PawGuide</span>
+          <span className="font-semibold text-sm" style={{ color: C.text }}>PawGuide</span>
         </div>
-        <p className="text-white/20 text-xs text-center">
+        <p className="text-xs text-center" style={{ color: C.textLight }}>
           © 2025 PawGuide. Orientación veterinaria online. No sustituye una consulta presencial urgente.
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-5">
           {["Términos", "Privacidad", "Contacto"].map((l) => (
-            <a key={l} href="#" className="text-white/25 text-xs hover:text-white/50 transition-colors">{l}</a>
+            <a key={l} href="#" className="text-xs transition-colors hover:opacity-80" style={{ color: C.textLight }}>{l}</a>
           ))}
         </div>
       </div>
@@ -513,10 +607,10 @@ function Footer() {
   );
 }
 
-/* ── Main Landing ────────────────────────────────────────── */
+/* ── Main Landing export ─────────────────────────────────── */
 export function Landing({ onStart }: LandingProps) {
   return (
-    <div style={{ background: "#060F0A" }}>
+    <div style={{ background: C.bg, color: C.text }}>
       <style>{`
         @keyframes ticker {
           0% { transform: translateX(0); }
@@ -530,37 +624,50 @@ export function Landing({ onStart }: LandingProps) {
 
       <ServiceSection
         eyebrow="Consulta veterinaria"
-        tag="El servicio más solicitado"
         headline="Orientación veterinaria personalizada, sin salir de casa"
         body="Describe los síntomas de tu mascota y recibe un análisis completo basado en IA veterinaria, revisado por profesionales certificados. Pasos concretos para hoy mismo."
         features={[
           "Diagnóstico preliminar en menos de 3 minutos",
           "Plan de acción para hoy: qué hacer y qué evitar",
           "Nivel de riesgo claro: bajo, medio o alto",
-          "Acceso al plan completo con recomendaciones de productos",
+          "Plan completo con recomendaciones de productos específicos",
         ]}
+        pillText="El servicio más solicitado"
+        pillColor={C.primary}
+        pillBg={C.primaryPale}
         cta="Iniciar consulta"
+        ctaColor={C.primary}
+        featureColor={C.primary}
         image="/service-consult.png"
+        bg={C.bg}
         onStart={() => onStart("urgente")}
       />
 
       <ServiceSection
         eyebrow="Nutrición & Productos"
-        headline="Los productos correctos, en el momento correcto"
-        body="Nuestro sistema recomienda productos OTC específicos (marcas reales como Frontline, Malaseb, FortiFlora) con explicación clara de por qué y dónde conseguirlos."
+        headline="Los productos correctos, entregados en casa"
+        body="Nuestro sistema recomienda productos OTC específicos con nombre de marca real — Frontline, Malaseb, FortiFlora — con explicación de por qué y dónde conseguirlos."
         features={[
-          "Recomendaciones de marcas reales, no genéricas",
-          "Antipulgas, champús, suplementos, probióticos",
-          "Farmacia veterinaria, tienda de mascotas o en línea",
-          "Plan de uso para las próximas 2-6 semanas",
+          "Marcas reales disponibles en Perú y LatAm",
+          "Antipulgas, champús medicinales, probióticos, suplementos",
+          "Indicaciones claras: dosis, duración, dónde comprar",
+          "Plan de uso para las próximas 2–6 semanas",
         ]}
-        cta="Ver mi plan"
+        pillText="Con entrega a domicilio disponible"
+        pillColor={C.coral}
+        pillBg={C.coralPale}
+        cta="Ver recomendaciones"
+        ctaColor={C.coral}
+        featureColor={C.coral}
+        eyebrowColor={C.coral}
         image="/service-products.png"
+        bg={C.bgPeach}
         reverse
         onStart={() => onStart("nutricion")}
       />
 
       <StatsBar />
+      <ServiceExtras />
       <HowItWorks onStart={() => onStart()} />
       <Testimonials />
       <FinalCTA onStart={() => onStart()} />
