@@ -130,9 +130,9 @@ const CATEGORIES = [
 function Hero({ onStart }: { onStart: (cat: string) => void }) {
   return (
     <section
-      className="relative flex"
+      className="relative flex flex-col md:flex-row"
       style={{
-        height: "100dvh",
+        minHeight: "100dvh",
         paddingTop: "64px", // nav height
         background: `linear-gradient(150deg, ${C.bgMint} 0%, ${C.bg} 60%, ${C.bgPeach} 100%)`,
       }}
@@ -146,7 +146,7 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
       </div>
 
       {/* ─── Left column: text ─────────────────────────────── */}
-      <div className="relative z-10 flex flex-col justify-center px-8 md:px-14 w-full md:w-[45%] shrink-0">
+      <div className="relative z-10 flex flex-col justify-center px-6 md:px-14 pt-8 pb-6 md:py-0 w-full md:w-[45%] shrink-0">
         {/* Stars badge */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -274,19 +274,30 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
         ))}
       </div>
 
-      {/* ─── Mobile: cards below text ──────────────────────── */}
-      <div className="md:hidden absolute bottom-0 left-0 right-0 grid grid-cols-2 gap-2 p-3">
-        {CATEGORIES.map((cat, i) => (
+      {/* ─── Mobile: 2x2 grid flowing below text ──────────── */}
+      <div className="md:hidden grid grid-cols-2 gap-2.5 px-4 pb-8 w-full">
+        {CATEGORIES.map((cat) => (
           <button
             key={cat.id}
             onClick={() => onStart(cat.id)}
-            className="group relative overflow-hidden rounded-xl text-left"
-            style={{ height: "130px" }}
+            className="group relative overflow-hidden rounded-2xl text-left"
+            style={{ height: "160px", boxShadow: C.shadow }}
           >
-            <img src={cat.image} alt={cat.label} className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,25,15,0.78) 0%, transparent 100%)" }} />
-            <div className="absolute bottom-0 p-3">
-              <p className="text-white font-semibold text-xs">{cat.label}</p>
+            <img
+              src={cat.image}
+              alt={cat.label}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,25,15,0.82) 0%, rgba(10,25,15,0.05) 55%, transparent 100%)" }} />
+            {/* Tag */}
+            <div className="absolute top-2.5 left-2.5">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: cat.accentPale, color: cat.accent }}>
+                {cat.tag}
+              </span>
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 p-3">
+              <p className="text-white font-semibold text-xs leading-tight mb-0.5">{cat.label}</p>
+              <p className="text-white/55 text-[10px]">{cat.description}</p>
             </div>
           </button>
         ))}
