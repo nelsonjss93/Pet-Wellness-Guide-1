@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Wjc-DupBw5TAicEks3qKf"
+uri = "file://artifacts/pet-health/public/hero-dog.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BaLJixmggjXn0CZju5QLG"
+uri = "file://artifacts/pet-health/public/hero-cat.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ja0STJPuSAp8dT-JVwj-h"
+uri = "file://artifacts/pet-health/public/service-consult.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "sotN3Xv1HONoqkgSiyZhP"
+uri = "file://artifacts/pet-health/public/service-products.png"
+type = "image"
+title = "generated_image"
