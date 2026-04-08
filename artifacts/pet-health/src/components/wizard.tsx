@@ -7,9 +7,9 @@ import { Card, CardContent } from "./ui/card";
 import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis, RecommendedProduct } from "../lib/consultation-logic";
 import {
   Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle,
-  Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope, Loader2,
+  Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope,
   Clock, CalendarDays, AlertTriangle, Utensils, TrendingDown, Ban,
-  SkipForward, Activity, ChevronRight
+  SkipForward, Activity, ChevronRight, Download, Share2, Star, MessageCircle
 } from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
@@ -355,6 +355,168 @@ const APPETITE_OPTIONS: { value: Appetite; icon: React.ReactNode; color: string;
   { value: "No come nada",         icon: <Ban          className="w-5 h-5" />, color: "text-rose-600",    bg: "bg-rose-50"    },
 ];
 
+/* ── Star rating component ──────────────────────────────── */
+function StarRating({ onRate }: { onRate: (stars: number) => void }) {
+  const [hover, setHover] = React.useState(0);
+  const [selected, setSelected] = React.useState(0);
+  const [submitted, setSubmitted] = React.useState(false);
+
+  const handleRate = (stars: number) => {
+    setSelected(stars);
+    setTimeout(() => { setSubmitted(true); onRate(stars); }, 300);
+  };
+
+  if (submitted) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="text-center py-3 space-y-1"
+      >
+        <p className="text-sm font-semibold text-primary">¡Gracias por tu calificación!</p>
+        <p className="text-xs text-muted-foreground">Tu opinión nos ayuda a mejorar PawGuide.</p>
+      </motion.div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-center gap-1">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          onMouseEnter={() => setHover(star)}
+          onMouseLeave={() => setHover(0)}
+          onClick={() => handleRate(star)}
+          className="p-1 transition-transform hover:scale-110"
+        >
+          <Star
+            className="w-7 h-7 transition-colors"
+            fill={(hover || selected) >= star ? "#f59e0b" : "none"}
+            stroke={(hover || selected) >= star ? "#f59e0b" : "#d1d5db"}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ── PDF generation ─────────────────────────────────────── */
+function generatePlanPDF(
+  petName: string,
+  petType: string,
+  breed: string | undefined,
+  symptoms: string,
+  diagnosis: Diagnosis,
+  breedInfo: BreedInfo | null,
+) {
+  const date = new Date().toLocaleDateString("es-PE", { year: "numeric", month: "long", day: "numeric" });
+  const riskColors: Record<string, string> = { Bajo: "#10b981", Medio: "#f59e0b", Alto: "#ef4444" };
+  const riskColor = riskColors[diagnosis.riskLevel] ?? "#6b7280";
+
+  const productsHTML = (diagnosis.recommendedProducts ?? []).map((p: RecommendedProduct) =>
+    `<div class="product">
+      <div class="product-header"><strong>${p.name}</strong><span class="badge">${p.category}</span></div>
+      <p>${p.reason}</p>
+      <p class="location">📍 ${p.where}</p>
+    </div>`
+  ).join("");
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Plan de salud · ${petName} · PawGuide</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Georgia', serif; color: #1a1a1a; background: #fff; padding: 40px; max-width: 680px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4A9B5F; padding-bottom: 20px; margin-bottom: 28px; }
+    .brand { font-size: 22px; font-weight: bold; color: #4A9B5F; letter-spacing: -0.5px; }
+    .brand span { font-size: 11px; display: block; font-weight: normal; color: #6b7280; letter-spacing: 0; }
+    .date { font-size: 11px; color: #9ca3af; text-align: right; }
+    h1 { font-size: 26px; color: #111; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 28px; }
+    .risk-badge { display: inline-block; padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: bold; color: #fff; background: ${riskColor}; margin-bottom: 20px; }
+    h2 { font-size: 13px; font-weight: bold; color: #4A9B5F; text-transform: uppercase; letter-spacing: 0.08em; margin: 22px 0 10px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+    p { font-size: 13px; line-height: 1.7; color: #374151; }
+    ul { padding-left: 16px; margin-top: 6px; }
+    ul li { font-size: 13px; line-height: 1.7; color: #374151; margin-bottom: 4px; }
+    .cause-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+    .cause-num { background: #4A9B5F20; color: #4A9B5F; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+    .product { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+    .product-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .badge { font-size: 10px; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 99px; font-weight: bold; }
+    .location { font-size: 11px; color: #d97706; margin-top: 4px; }
+    .alert { background: #fff1f2; border-left: 3px solid #ef4444; padding: 12px 16px; border-radius: 6px; margin-top: 6px; }
+    .alert p { color: #9f1239; }
+    .disclaimer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; line-height: 1.6; }
+    @media print {
+      body { padding: 20px; }
+      @page { margin: 15mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">🐾 PawGuide <span>Orientación veterinaria online</span></div>
+    <div class="date">Generado el ${date}</div>
+  </div>
+
+  <h1>Plan de salud para ${petName}</h1>
+  <p class="subtitle">${petType}${breed ? ` · ${breed}` : ""} &nbsp;|&nbsp; Síntomas: "${symptoms}"</p>
+
+  <span class="risk-badge">Riesgo ${diagnosis.riskLevel} · Área: ${diagnosis.category}</span>
+
+  <h2>Qué podría estar pasando</h2>
+  <p>${diagnosis.explanation}</p>
+
+  <h2>Posibles causas</h2>
+  ${diagnosis.causes.map((c, i) => `<div class="cause-item"><div class="cause-num">${i + 1}</div><p>${c}</p></div>`).join("")}
+
+  <h2>Qué hacer ahora mismo</h2>
+  <ul>${diagnosis.actionableSteps.map((s) => `<li>${s}</li>`).join("")}</ul>
+
+  ${productsHTML ? `<h2>Productos recomendados</h2>${productsHTML}` : ""}
+
+  ${diagnosis.mediumTermPlan?.length ? `<h2>Plan a mediano plazo (2–6 semanas)</h2><ul>${diagnosis.mediumTermPlan.map((s) => `<li>${s}</li>`).join("")}</ul>` : ""}
+
+  ${diagnosis.watchFor?.length ? `<h2>Señales de alarma</h2><ul>${diagnosis.watchFor.map((w) => `<li>${w}</li>`).join("")}</ul>` : ""}
+
+  <h2>Cuándo buscar atención presencial</h2>
+  <div class="alert"><p>${diagnosis.vetGuidance}</p></div>
+
+  <div class="disclaimer">
+    Esta orientación se basa en un protocolo de análisis de síntomas y no constituye un diagnóstico médico.
+    Ante emergencias o síntomas graves, consulta a un veterinario de forma presencial. PawGuide · pawguide.pe
+  </div>
+</body>
+</html>`;
+
+  const win = window.open("", "_blank");
+  if (!win) return;
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 600);
+}
+
+/* ── WhatsApp share ─────────────────────────────────────── */
+function shareViaWhatsApp(petName: string, petType: string, diagnosis: Diagnosis) {
+  const steps = diagnosis.actionableSteps.slice(0, 3).map((s, i) => `${i + 1}. ${s}`).join("\n");
+  const text = `🐾 *Plan de salud para ${petName}* (${petType})
+📋 Área: *${diagnosis.category}* | Riesgo: *${diagnosis.riskLevel}*
+
+${diagnosis.explanation}
+
+✅ *Qué hacer ahora mismo:*
+${steps}
+
+⚠️ *Señal de alarma:* ${diagnosis.watchFor?.[0] ?? "Consulta si empeora."}
+
+_Orientación generada por PawGuide · pawguide.pe_`;
+
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank");
+}
+
 /* ═══════════════════════════════════════════════════════════
    MAIN WIZARD
 ═══════════════════════════════════════════════════════════ */
@@ -368,6 +530,7 @@ export function Wizard() {
   const [breedInfoLoading, setBreedInfoLoading] = useState(false);
   const [followUpQ, setFollowUpQ] = useState<FollowUpQuestion | null>(null);
   const [followUpLoading, setFollowUpLoading] = useState(false);
+  const [userRating, setUserRating] = useState(0);
 
   const staticDiagnosis = data.description && data.appetite && data.duration
     ? evaluateSymptoms(data as ConsultationData)
@@ -393,19 +556,20 @@ export function Wizard() {
     finally { setBreedInfoLoading(false); }
   };
 
-  useEffect(() => {
-    if (!data.breed || data.petType === "Otro") { setBreedInfo(null); return; }
-    const t = setTimeout(() => fetchBreedInfo(data.petType!, data.breed!), 700);
-    return () => clearTimeout(t);
-  }, [data.breed, data.petType]);
-
   /* ── Validation ── */
   const canStart =
     !!data.petName &&
     !!data.description &&
     (data.petType !== "Otro" || !!data.customPetType?.trim());
 
-  const handleStart = () => { if (canStart) nextStep(); };
+  const handleStart = () => {
+    if (!canStart) return;
+    // Fetch breed info in background when starting — shows in results, not the form
+    if (data.breed && data.petType !== "Otro") {
+      fetchBreedInfo(data.petType!, data.breed);
+    }
+    nextStep();
+  };
 
   /* ── AI diagnosis ── */
   const fetchAIDiagnosis = async (consultData: Partial<ConsultationData>) => {
@@ -471,6 +635,7 @@ export function Wizard() {
     setBreedInfoLoading(false);
     setFollowUpQ(null);
     setFollowUpLoading(false);
+    setUserRating(0);
   };
 
   /* ══════════════════════════════════════════════════════
@@ -595,27 +760,13 @@ export function Wizard() {
                         </div>
 
                         {/* Breed text input */}
-                        <div className="relative">
-                          <Input
-                            placeholder={data.petType === "Gato" ? "O escribe: Siamés, Persa, Doméstico..." : "O escribe: Bulldog, Dálmata, Husky..."}
-                            className="h-12 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all pr-10"
-                            value={data.breed || ""}
-                            onChange={(e) => setData({ ...data, breed: e.target.value })}
-                            data-testid="input-breed"
-                          />
-                          {breedInfoLoading && (
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                              <Loader2 className="w-4 h-4 text-primary/50 animate-spin" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Breed card */}
-                        <AnimatePresence>
-                          {breedInfo && !breedInfoLoading && (
-                            <BreedCard info={breedInfo} />
-                          )}
-                        </AnimatePresence>
+                        <Input
+                          placeholder={data.petType === "Gato" ? "O escribe: Siamés, Persa, Doméstico..." : "O escribe: Bulldog, Dálmata, Husky..."}
+                          className="h-12 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all"
+                          value={data.breed || ""}
+                          onChange={(e) => setData({ ...data, breed: e.target.value })}
+                          data-testid="input-breed"
+                        />
                       </div>
                     </motion.div>
                   )}
@@ -1159,8 +1310,56 @@ export function Wizard() {
               </Card>
             </motion.div>
 
+            {/* ── Action buttons: PDF + WhatsApp ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.82 }}
+              className="grid grid-cols-2 gap-3"
+            >
+              <button
+                onClick={() => generatePlanPDF(
+                  data.petName ?? "Mascota",
+                  data.petType ?? "Perro",
+                  data.breed,
+                  data.description ?? "",
+                  diagnosis,
+                  breedInfo,
+                )}
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-primary/20 bg-primary/5 text-primary font-semibold text-sm hover:bg-primary/10 hover:border-primary/40 transition-all"
+              >
+                <Download className="w-4 h-4" />
+                Descargar PDF
+              </button>
+              <button
+                onClick={() => shareViaWhatsApp(
+                  data.petName ?? "Mascota",
+                  data.petType ?? "Perro",
+                  diagnosis,
+                )}
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold text-sm hover:bg-emerald-100 hover:border-emerald-300 transition-all"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Compartir
+              </button>
+            </motion.div>
+
+            {/* ── Star rating ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9 }}
+              className="bg-secondary/40 rounded-2xl p-5 text-center space-y-3"
+            >
+              <p className="text-sm font-semibold text-foreground">¿Te resultó útil esta orientación?</p>
+              <StarRating onRate={(stars) => setUserRating(stars)} />
+              {userRating === 0 && (
+                <p className="text-xs text-muted-foreground">Tu calificación nos ayuda a mejorar</p>
+              )}
+            </motion.div>
+
             {/* Reset button */}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="pt-2 text-center">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95 }} className="pt-1 text-center">
               <Button data-testid="button-reset" variant="ghost" onClick={reset} className="text-muted-foreground hover:text-foreground text-sm">
                 Iniciar una nueva consulta
               </Button>
@@ -1170,7 +1369,7 @@ export function Wizard() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.9 }}
+              transition={{ delay: 1.0 }}
               className="text-center text-[11px] text-muted-foreground/60 leading-relaxed px-4 pb-2"
             >
               Esta orientación se basa en un protocolo de análisis de síntomas y no constituye un diagnóstico médico. Ante emergencias o síntomas graves, consulta a un veterinario presencialmente.
