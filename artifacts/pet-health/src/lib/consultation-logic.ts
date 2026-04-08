@@ -7,9 +7,11 @@ export interface ConsultationData {
   petName: string;
   petType: PetType;
   customPetType?: string;
+  breed?: string;
   description: string;
   duration?: Duration;
   appetite?: Appetite;
+  followUpAnswer?: string;
 }
 
 export interface RecommendedProduct {

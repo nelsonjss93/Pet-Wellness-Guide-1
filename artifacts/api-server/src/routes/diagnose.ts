@@ -78,11 +78,13 @@ router.post("/diagnose", async (req, res) => {
       : petType === "Gato" ? "gato"
       : (customPetType?.toLowerCase() || "mascota");
 
-    const followUpAnswer = (req.body as { followUpAnswer?: string }).followUpAnswer;
+    const { breed, followUpAnswer } = req.body as { breed?: string; followUpAnswer?: string };
+    const breedLine = breed?.trim() ? `\nRaza: ${breed.trim()}` : "";
     const followUpLine = followUpAnswer ? `\nPregunta adicional respondida: ${followUpAnswer}` : "";
 
     const userMessage =
-      `Mascota: ${petName} (${petLabel})\n` +
+      `Mascota: ${petName} (${petLabel})` +
+      breedLine + "\n" +
       `Síntomas: ${description}\n` +
       `Tiempo con síntomas: ${duration}\n` +
       `Come y bebe: ${appetite}` +

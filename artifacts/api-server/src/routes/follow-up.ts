@@ -43,7 +43,7 @@ router.post("/follow-up", async (req, res) => {
       : (customPetType?.toLowerCase() || "mascota");
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-5-nano",
+      model: "gpt-5-mini",
       max_completion_tokens: 300,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },

@@ -5,8 +5,57 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Card, CardContent } from "./ui/card";
 import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis, RecommendedProduct } from "../lib/consultation-logic";
-import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock, ShoppingBag, MapPin } from "lucide-react";
+import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock, ShoppingBag, MapPin, XCircle, Stethoscope, Loader2 } from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
+
+/* ── Breed info types ───────────────────────────────────── */
+interface BreedInfo {
+  name: string;
+  pros: string[];
+  cons: string[];
+  healthNote: string;
+}
+
+/* ── Breed summary card ─────────────────────────────────── */
+function BreedCard({ info }: { info: BreedInfo }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -4, scale: 0.98 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="mt-3 rounded-2xl border border-primary/20 bg-primary/[0.03] overflow-hidden"
+    >
+      <div className="px-4 py-2.5 border-b border-primary/10 bg-primary/[0.05]">
+        <p className="text-xs font-semibold text-primary/80 tracking-wide uppercase">Resumen de raza · {info.name}</p>
+      </div>
+      <div className="p-4 grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          {info.pros.map((pro, i) => (
+            <div key={i} className="flex items-start gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 mt-0.5 shrink-0" />
+              <span className="text-xs text-foreground/80 leading-snug">{pro}</span>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          {info.cons.map((con, i) => (
+            <div key={i} className="flex items-start gap-2">
+              <XCircle className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+              <span className="text-xs text-foreground/80 leading-snug">{con}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="px-4 pb-4">
+        <div className="flex items-start gap-2 bg-secondary/40 rounded-xl px-3 py-2.5">
+          <Stethoscope className="w-3.5 h-3.5 text-primary/70 mt-0.5 shrink-0" />
+          <p className="text-xs text-muted-foreground leading-snug">{info.healthNote}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 /* ── Typing bubble ──────────────────────────────────────── */
 function TypingBubble() {
@@ -194,6 +243,8 @@ export function Wizard() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiDiagnosis, setAiDiagnosis] = useState<Diagnosis | null>(null);
+  const [breedInfo, setBreedInfo] = useState<BreedInfo | null>(null);
+  const [breedInfoLoading, setBreedInfoLoading] = useState(false);
 
   const staticDiagnosis = data.description && data.appetite && data.duration
     ? evaluateSymptoms(data as ConsultationData)
@@ -202,6 +253,27 @@ export function Wizard() {
   const diagnosis = aiDiagnosis ?? staticDiagnosis;
 
   const nextStep = () => setStep((s) => s + 1);
+
+  const fetchBreedInfo = async (petType: string, breed: string) => {
+    if (!breed.trim() || breed.trim().length < 2) { setBreedInfo(null); return; }
+    setBreedInfoLoading(true);
+    try {
+      const res = await fetch("/api/breed-info", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ petType, breed }),
+      });
+      if (res.ok) setBreedInfo(await res.json() as BreedInfo);
+      else setBreedInfo(null);
+    } catch { setBreedInfo(null); }
+    finally { setBreedInfoLoading(false); }
+  };
+
+  useEffect(() => {
+    if (!data.breed || data.petType === "Otro") { setBreedInfo(null); return; }
+    const t = setTimeout(() => fetchBreedInfo(data.petType!, data.breed!), 700);
+    return () => clearTimeout(t);
+  }, [data.breed, data.petType]);
 
   const canStart =
     !!data.petName &&
@@ -239,6 +311,8 @@ export function Wizard() {
     setData({ petType: "Perro" });
     setAiDiagnosis(null);
     setIsAnalyzing(false);
+    setBreedInfo(null);
+    setBreedInfoLoading(false);
   };
 
   return (
@@ -326,6 +400,44 @@ export function Wizard() {
                     )}
                   </AnimatePresence>
                 </div>
+
+                {/* Breed — only for Perro/Gato */}
+                <AnimatePresence>
+                  {(data.petType === "Perro" || data.petType === "Gato") && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28 }}
+                      className="overflow-hidden space-y-0"
+                    >
+                      <div className="space-y-2.5">
+                        <label className="text-sm font-semibold text-foreground/80 tracking-wide">
+                          Raza <span className="font-normal text-muted-foreground">(opcional)</span>
+                        </label>
+                        <div className="relative">
+                          <Input
+                            placeholder={data.petType === "Gato" ? "Ej. Siamés, Persa, Doméstico..." : "Ej. Golden Retriever, Labrador, Chihuahua..."}
+                            className="h-13 rounded-xl text-sm px-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all pr-10"
+                            value={data.breed || ""}
+                            onChange={(e) => setData({ ...data, breed: e.target.value })}
+                            data-testid="input-breed"
+                          />
+                          {breedInfoLoading && (
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                              <Loader2 className="w-4 h-4 text-primary/50 animate-spin" />
+                            </div>
+                          )}
+                        </div>
+                        <AnimatePresence>
+                          {breedInfo && !breedInfoLoading && (
+                            <BreedCard info={breedInfo} />
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Description */}
                 <div className="space-y-2.5">
