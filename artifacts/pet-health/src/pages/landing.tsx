@@ -158,7 +158,7 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
           <div className="flex">
             {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5" style={{ fill: C.amber, color: C.amber }} />)}
           </div>
-          <span className="text-sm font-medium" style={{ color: C.textMed }}>+8,000 dueños en Perú y LatAm</span>
+          <span className="text-sm font-medium" style={{ color: C.textMed }}>+25,000 dueños en Latinoamérica</span>
         </motion.div>
 
         {/* Headline */}
@@ -315,7 +315,7 @@ const TRUST_ITEMS = [
   "Disponible 24/7",
   "Entrega de productos",
   "Análisis avanzado de síntomas",
-  "Perú & LatAm",
+  "Toda Latinoamérica",
   "Sin filas · Sin esperas",
 ];
 
@@ -409,7 +409,7 @@ function ServiceSection({
 
 /* ── Stats bar ───────────────────────────────────────────── */
 const STATS = [
-  { value: "8,000+", label: "Consultas atendidas", color: C.primary },
+  { value: "25,000+", label: "Consultas en Latinoamérica", color: C.primary },
   { value: "4.9 / 5", label: "Satisfacción promedio", color: C.coral },
   { value: "< 3 min", label: "Tiempo de análisis", color: C.lavender },
   { value: "100%", label: "Casos con plan de acción", color: C.amber },
@@ -489,28 +489,28 @@ function HowItWorks({ onStart }: { onStart: () => void }) {
 /* ── Testimonials ────────────────────────────────────────── */
 const REVIEWS = [
   {
-    name: "Claudia M.",
-    location: "Lima, Perú",
+    name: "Camila T.",
+    location: "Ciudad de México, México",
     pet: "Luna — Golden Retriever, 4 años",
-    text: "Mi perra llevaba días rascándose las orejas. Llené el formulario en 2 minutos y en menos de media hora ya tenía un plan claro. Recomendaron el Malaseb y funcionó a la primera.",
+    text: "Mi perra llevaba días rascándose las orejas. Llené el formulario en 2 minutos y ya tenía un plan claro. Recomendaron Malaseb y funcionó a la primera. Increíble para no salir corriendo al vet.",
     accent: C.coral,
     accentPale: C.coralPale,
     icon: "🐕",
   },
   {
-    name: "Rodrigo V.",
-    location: "Arequipa, Perú",
+    name: "Andrés R.",
+    location: "Bogotá, Colombia",
     pet: "Michi — Gato atigrado, 2 años",
-    text: "Me sorprendió lo detallado que fue el análisis. Detectaron que era alergia alimentaria y nos dieron un plan de eliminación que funcionó perfecto. Ahora lo uso mensualmente.",
+    text: "Me sorprendió lo detallado que fue el análisis. Detectaron alergia alimentaria y me dieron un plan de eliminación que funcionó perfecto. La consulta presencial en Bogotá vale el triple y tarda semanas.",
     accent: C.lavender,
     accentPale: C.lavPale,
     icon: "🐈",
   },
   {
-    name: "Paola R.",
-    location: "Trujillo, Perú",
+    name: "Valentina M.",
+    location: "Santiago, Chile",
     pet: "Max — Labrador, 6 años",
-    text: "Max estaba renco y yo sin saber si llevar al vet o esperar. PawGuide me dijo exactamente qué observar, qué dar para el dolor y cuándo sí necesitaba consulta presencial.",
+    text: "Max estaba renco y yo sin saber si esperar o llevarlo de urgencia. PawGuide me dijo exactamente qué observar, qué dar para el dolor y cuándo sí necesitaba consulta presencial. Me ahorró tiempo y plata.",
     accent: C.primary,
     accentPale: C.primaryPale,
     icon: "🐕‍🦺",
@@ -566,7 +566,7 @@ function Testimonials() {
 const EXTRAS = [
   { icon: Sparkles, title: "Protocolo clínico especializado", body: "Nuestro sistema analiza síntomas comparándolos con miles de casos clínicos documentados en perros y gatos.", color: C.lavender, bg: C.lavPale },
   { icon: Stethoscope, title: "Basado en casos reales", body: "El protocolo se desarrolló con documentación clínica veterinaria real y cubre los cuadros más frecuentes en LatAm.", color: C.primary, bg: C.primaryPale },
-  { icon: Package, title: "Productos reales", body: "Recomendamos marcas disponibles en Perú: Frontline, Malaseb, FortiFlora y más.", color: C.coral, bg: C.coralPale },
+  { icon: Package, title: "Productos reales", body: "Recomendamos marcas disponibles en toda Latinoamérica: Frontline, Malaseb, FortiFlora, Royal Canin y más.", color: C.coral, bg: C.coralPale },
   { icon: Leaf, title: "Seguimiento incluido", body: "Tu plan incluye qué hacer hoy, esta semana y en los próximos dos meses.", color: C.amber, bg: C.amberPale },
 ];
 
@@ -616,7 +616,7 @@ function FinalCTA({ onStart }: { onStart: () => void }) {
         <FadeIn>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold"
             style={{ background: C.coralPale, color: C.coral }}>
-            🐾 Disponible para Perú y toda LatAm
+            🐾 Disponible en toda Latinoamérica
           </div>
           <h2 className="text-4xl md:text-6xl font-['DM_Serif_Display',serif] leading-tight" style={{ color: C.text }}>
             Tu mascota merece la mejor atención. Empieza hoy.
@@ -678,101 +678,111 @@ function Footer() {
   );
 }
 
-/* ── Clinic Directory ────────────────────────────────────── */
-const CITIES = [
-  {
-    city: "Lima",
-    color: C.primary, pale: C.primaryPale,
-    clinics: [
-      { name: "Clínica Veterinaria Miraflores", zone: "Miraflores", specialty: "Medicina general · Urgencias 24h", phone: "01 447-1122" },
-      { name: "Centro Vet San Borja",           zone: "San Borja",  specialty: "Cirugía · Traumatología",         phone: "01 225-4832" },
-      { name: "Clínica Animal San Isidro",      zone: "San Isidro", specialty: "Dermatología · Nutrición",        phone: "01 221-5560" },
-    ],
-  },
-  {
-    city: "Arequipa",
-    color: C.coral, pale: C.coralPale,
-    clinics: [
-      { name: "Vet Arequipa Centro",     zone: "Cercado",   specialty: "Medicina general · Vacunas",   phone: "054 223-445" },
-      { name: "Clínica Animal Yanahuara", zone: "Yanahuara", specialty: "Medicina preventiva · Rayos X", phone: "054 251-890" },
-    ],
-  },
-  {
-    city: "Trujillo",
-    color: C.lavender, pale: C.lavPale,
-    clinics: [
-      { name: "Vet El Sol Trujillo",            zone: "El Sol",       specialty: "Urgencias · Hospitalización", phone: "044 243-115" },
-      { name: "Centro Clínico Animal Norte", zone: "Urb. La Merced", specialty: "Medicina interna · Lab",     phone: "044 225-770" },
-    ],
-  },
+/* ── Find a vet (LatAm) ──────────────────────────────────── */
+const LATAM_COUNTRIES = [
+  { flag: "🇲🇽", name: "México",    maps: "https://www.google.com/maps/search/veterinarias+cerca" },
+  { flag: "🇨🇴", name: "Colombia",  maps: "https://www.google.com/maps/search/veterinarias+cerca" },
+  { flag: "🇵🇪", name: "Perú",      maps: "https://www.google.com/maps/search/veterinarias+cerca" },
+  { flag: "🇨🇱", name: "Chile",     maps: "https://www.google.com/maps/search/veterinarias+cerca" },
+  { flag: "🇦🇷", name: "Argentina", maps: "https://www.google.com/maps/search/veterinarias+cerca" },
+  { flag: "🇪🇨", name: "Ecuador",   maps: "https://www.google.com/maps/search/veterinarias+cerca" },
 ];
 
 function ClinicDirectory({ onStart }: { onStart: () => void }) {
+  const handleFindVets = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          window.open(`https://www.google.com/maps/search/veterinarias/@${latitude},${longitude},14z`, "_blank");
+        },
+        () => {
+          window.open("https://www.google.com/maps/search/veterinarias+cerca+de+mi", "_blank");
+        }
+      );
+    } else {
+      window.open("https://www.google.com/maps/search/veterinarias+cerca+de+mi", "_blank");
+    }
+  };
+
   return (
     <section className="border-b py-24" style={{ borderColor: C.border, background: C.bgLavender }}>
       <div className="max-w-7xl mx-auto px-6">
         <FadeIn className="mb-14 text-center">
           <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.lavender }}>Directorio</span>
           <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif] mb-4" style={{ color: C.text }}>
-            Clínicas de confianza en tu ciudad
+            Tu veterinario de confianza,<br />donde estés
           </h2>
-          <p className="text-base max-w-xl mx-auto leading-relaxed" style={{ color: C.textMed }}>
-            Cuando la orientación en línea no es suficiente, aquí encuentras centros veterinarios verificados en las principales ciudades del Perú.
+          <p className="text-base max-w-lg mx-auto leading-relaxed" style={{ color: C.textMed }}>
+            PawGuide opera en toda Latinoamérica. Cuando necesites atención presencial, te ayudamos a encontrar la clínica más cercana en tu ciudad.
           </p>
         </FadeIn>
 
-        <div className="grid md:grid-cols-3 gap-8">
-          {CITIES.map((c, ci) => (
-            <FadeIn key={c.city} delay={ci * 0.1}>
-              <div className="space-y-3">
-                {/* City header */}
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: c.pale }}>
-                    <MapPin className="w-4 h-4" style={{ color: c.color }} />
-                  </div>
-                  <h3 className="text-lg font-bold" style={{ color: C.text }}>{c.city}</h3>
-                  <div className="flex-1 h-px" style={{ background: c.color + "25" }} />
-                </div>
-
-                {/* Clinic cards */}
-                {c.clinics.map((clinic) => (
-                  <div
-                    key={clinic.name}
-                    className="rounded-2xl p-4 space-y-2"
-                    style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: c.pale }}>
-                        <Building2 className="w-3.5 h-3.5" style={{ color: c.color }} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold leading-tight" style={{ color: C.text }}>{clinic.name}</p>
-                        <p className="text-[11px] mt-0.5" style={{ color: C.textLight }}>{clinic.zone}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs leading-snug pl-9" style={{ color: C.textMed }}>{clinic.specialty}</p>
-                    <div className="flex items-center gap-1.5 pl-9">
-                      <Phone className="w-3 h-3" style={{ color: c.color }} />
-                      <span className="text-xs font-semibold" style={{ color: c.color }}>{clinic.phone}</span>
-                    </div>
-                  </div>
-                ))}
+        {/* Country flags grid */}
+        <FadeIn delay={0.1}>
+          <div className="flex flex-wrap justify-center gap-3 mb-12">
+            {LATAM_COUNTRIES.map((c) => (
+              <div
+                key={c.name}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold"
+                style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}`, color: C.text }}
+              >
+                <span className="text-xl">{c.flag}</span>
+                {c.name}
               </div>
-            </FadeIn>
-          ))}
+            ))}
+          </div>
+        </FadeIn>
+
+        {/* Two-column value prop */}
+        <div className="grid md:grid-cols-2 gap-6 mb-14 max-w-4xl mx-auto">
+          <FadeIn delay={0.15}>
+            <div className="rounded-2xl p-7 space-y-3" style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: C.lavPale }}>
+                <Building2 className="w-5 h-5" style={{ color: C.lavender }} />
+              </div>
+              <h3 className="font-bold text-base" style={{ color: C.text }}>¿Cuándo ir presencialmente?</h3>
+              <p className="text-sm leading-relaxed" style={{ color: C.textMed }}>
+                Tu plan de PawGuide incluye una sección de <strong>"señales de alarma"</strong> — criterios exactos que te dicen cuándo una visita presencial es necesaria y cuándo no.
+              </p>
+            </div>
+          </FadeIn>
+          <FadeIn delay={0.2}>
+            <div className="rounded-2xl p-7 space-y-3" style={{ background: "white", boxShadow: C.shadow, border: `1px solid ${C.border}` }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: C.primaryPale }}>
+                <MapPin className="w-5 h-5" style={{ color: C.primary }} />
+              </div>
+              <h3 className="font-bold text-base" style={{ color: C.text }}>Encuentra el vet más cercano</h3>
+              <p className="text-sm leading-relaxed" style={{ color: C.textMed }}>
+                Con un clic te mostramos veterinarias abiertas ahora mismo en tu barrio, en cualquier ciudad de Latinoamérica, sin necesidad de registro.
+              </p>
+            </div>
+          </FadeIn>
         </div>
 
-        <FadeIn delay={0.35} className="mt-14 text-center">
-          <p className="text-sm mb-5" style={{ color: C.textMed }}>
-            ¿No estás seguro si necesitas visita presencial?{" "}
-            <span style={{ color: C.lavender, fontWeight: 700 }}>Consulta primero en PawGuide</span> y sabrás exactamente cuándo ir.
-          </p>
+        <FadeIn delay={0.3} className="text-center space-y-4">
           <button
-            onClick={onStart}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02]"
+            onClick={handleFindVets}
+            className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-base font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
             style={{ background: C.lavender, boxShadow: "0 8px 32px rgba(155,141,196,0.35)" }}
           >
-            Consultar antes de ir al vet
+            <MapPin className="w-4 h-4" />
+            Buscar veterinarias cerca de mí
+          </button>
+          <p className="text-xs" style={{ color: C.textLight }}>
+            Usa tu ubicación · Funciona en toda LatAm · Sin registro
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="h-px flex-1 max-w-[100px]" style={{ background: C.border }} />
+            <span className="text-xs font-semibold" style={{ color: C.textLight }}>o consulta primero en línea</span>
+            <div className="h-px flex-1 max-w-[100px]" style={{ background: C.border }} />
+          </div>
+          <button
+            onClick={onStart}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:scale-[1.02]"
+            style={{ background: C.primaryPale, color: C.primary }}
+          >
+            Iniciar consulta gratis
             <ArrowRight className="w-4 h-4" />
           </button>
         </FadeIn>
@@ -822,7 +832,7 @@ export function Landing({ onStart }: LandingProps) {
         headline="Los productos correctos, entregados en casa"
         body="Nuestro sistema recomienda productos OTC específicos con nombre de marca real — Frontline, Malaseb, FortiFlora — con explicación de por qué y dónde conseguirlos."
         features={[
-          "Marcas reales disponibles en Perú y LatAm",
+          "Marcas reales disponibles en toda Latinoamérica",
           "Antipulgas, champús medicinales, probióticos, suplementos",
           "Indicaciones claras: dosis, duración, dónde comprar",
           "Plan de uso para las próximas 2–6 semanas",

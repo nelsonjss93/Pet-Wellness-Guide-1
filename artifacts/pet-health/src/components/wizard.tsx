@@ -1351,7 +1351,7 @@ export function Wizard() {
                           {product.where}
                         </p>
                         <a
-                          href={`https://listado.mercadolibre.com.pe/${encodeURIComponent(product.name.toLowerCase().replace(/\s+/g, "-"))}`}
+                          href={`https://www.mercadolibre.com/jm/search?as_word=${encodeURIComponent(product.name)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-yellow-700 hover:text-yellow-800 hover:underline transition-colors"
@@ -1488,6 +1488,29 @@ export function Wizard() {
               {userRating === 0 && (
                 <p className="text-xs text-muted-foreground">Tu calificación nos ayuda a mejorar</p>
               )}
+            </motion.div>
+
+            {/* Find nearby vets */}
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.98 }} className="pt-2">
+              <button
+                onClick={() => {
+                  if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                      (pos) => {
+                        const { latitude, longitude } = pos.coords;
+                        window.open(`https://www.google.com/maps/search/veterinarias/@${latitude},${longitude},14z`, "_blank");
+                      },
+                      () => window.open("https://www.google.com/maps/search/veterinarias+cerca+de+mi", "_blank")
+                    );
+                  } else {
+                    window.open("https://www.google.com/maps/search/veterinarias+cerca+de+mi", "_blank");
+                  }
+                }}
+                className="w-full flex items-center justify-center gap-2 h-11 rounded-2xl border border-border/40 bg-muted/20 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all"
+              >
+                <MapPin className="w-4 h-4" />
+                Buscar veterinarias cerca de mí
+              </button>
             </motion.div>
 
             {/* Follow-up button */}
