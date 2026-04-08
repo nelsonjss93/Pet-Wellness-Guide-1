@@ -4,7 +4,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Card, CardContent } from "./ui/card";
-import { ConsultationData, evaluateSymptoms, Appetite, Duration } from "../lib/consultation-logic";
+import { ConsultationData, evaluateSymptoms, Appetite, Duration, Diagnosis } from "../lib/consultation-logic";
 import { Heart, Sparkles, ArrowRight, ShieldAlert, CheckCircle2, AlertCircle, Lock, Unlock } from "lucide-react";
 import { FaDog, FaCat, FaPaw } from "react-icons/fa";
 
@@ -134,15 +134,72 @@ const PET_OPTIONS = [
   { type: "Otro"  as const, icon: <FaPaw  className="w-7 h-7" />, label: "Otro"  },
 ];
 
+/* ── AI loading screen ──────────────────────────────────── */
+const ANALYSIS_PHRASES = [
+  "Analizando los síntomas...",
+  "Consultando nuestra base de conocimientos...",
+  "Evaluando nivel de riesgo...",
+  "Preparando tu recomendación...",
+];
+
+function AnalyzingScreen() {
+  const [phraseIdx, setPhraseIdx] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setPhraseIdx((i) => (i + 1) % ANALYSIS_PHRASES.length), 1400);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <motion.div
+      key="analyzing"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      className="flex flex-col items-center justify-center py-24 gap-8"
+    >
+      <div className="relative">
+        <motion.div
+          className="w-20 h-20 rounded-full border-4 border-primary/20 border-t-primary"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Heart className="w-7 h-7 text-primary" strokeWidth={1.5} />
+        </div>
+      </div>
+      <div className="text-center space-y-2">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={phraseIdx}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.3 }}
+            className="text-foreground font-medium"
+          >
+            {ANALYSIS_PHRASES[phraseIdx]}
+          </motion.p>
+        </AnimatePresence>
+        <p className="text-muted-foreground text-sm">Esto tomará solo unos segundos</p>
+      </div>
+    </motion.div>
+  );
+}
+
 /* ── Main Wizard ────────────────────────────────────────── */
 export function Wizard() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Partial<ConsultationData>>({ petType: "Perro" });
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [aiDiagnosis, setAiDiagnosis] = useState<Diagnosis | null>(null);
 
-  const diagnosis = data.description && data.appetite && data.duration
+  const staticDiagnosis = data.description && data.appetite && data.duration
     ? evaluateSymptoms(data as ConsultationData)
     : null;
+
+  const diagnosis = aiDiagnosis ?? staticDiagnosis;
 
   const nextStep = () => setStep((s) => s + 1);
 
@@ -153,6 +210,25 @@ export function Wizard() {
 
   const handleStart = () => { if (canStart) nextStep(); };
 
+  const fetchAIDiagnosis = async (consultData: Partial<ConsultationData>) => {
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch("/api/diagnose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(consultData),
+      });
+      if (res.ok) {
+        const json = await res.json() as { diagnosis: Diagnosis };
+        setAiDiagnosis(json.diagnosis);
+      }
+    } catch {
+      // Silently fall back to static diagnosis
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   const handleUnlock = () => {
     setIsProcessing(true);
     setTimeout(() => { setIsProcessing(false); setStep(6); }, 2000);
@@ -161,6 +237,8 @@ export function Wizard() {
   const reset = () => {
     setStep(1);
     setData({ petType: "Perro" });
+    setAiDiagnosis(null);
+    setIsAnalyzing(false);
   };
 
   return (
@@ -347,7 +425,14 @@ export function Wizard() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.08 + i * 0.09 }}
                       data-testid={`button-appetite-${option}`}
-                      onClick={() => { setData({ ...data, appetite: option }); setTimeout(nextStep, 560); }}
+                      onClick={() => {
+                        const newData = { ...data, appetite: option };
+                        setData(newData);
+                        setTimeout(() => {
+                          nextStep();
+                          fetchAIDiagnosis(newData);
+                        }, 560);
+                      }}
                       className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium ${
                         data.appetite === option
                           ? "bg-primary/10 border-primary text-primary"
@@ -363,8 +448,13 @@ export function Wizard() {
           </motion.div>
         )}
 
+        {/* ── STEP 4: Analyzing ── */}
+        {(step === 4 || step === 5) && isAnalyzing && (
+          <AnalyzingScreen />
+        )}
+
         {/* ── STEP 4/5: Partial results + paywall ── */}
-        {(step === 4 || step === 5) && diagnosis && (
+        {(step === 4 || step === 5) && !isAnalyzing && diagnosis && (
           <motion.div
             key="step4"
             initial={{ opacity: 0, y: 24 }}
