@@ -768,9 +768,10 @@ function PriceComparison({ onStart }: { onStart: () => void }) {
       .then(r => r.text())
       .then(code => {
         const c = COUNTRY_PRICES[code.trim().toUpperCase()];
-        if (c) { setCountry(c); setDetected(true); }
+        if (c) { setCountry(c); }
+        setDetected(true); // always show callout, even with fallback prices
       })
-      .catch(() => {});
+      .catch(() => { setDetected(true); }); // show fallback on error too
   }, []);
 
   const rows = COMPARISON_ROWS.map((row, i) =>
@@ -790,17 +791,38 @@ function PriceComparison({ onStart }: { onStart: () => void }) {
           <p className="text-base max-w-md mx-auto" style={{ color: C.textMed }}>
             No reemplazamos al veterinario — te decimos <strong>si necesitas ir</strong> y qué hacer mientras tanto.
           </p>
-          {/* Country chip */}
-          <div className="mt-5 flex items-center justify-center gap-2">
+          {/* Country chip + price callout */}
+          <div className="mt-6 flex flex-col items-center gap-3">
             <span
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all"
               style={{ background: detected ? C.amberPale : "#F5F5F3", borderColor: detected ? C.amber + "60" : C.border, color: detected ? C.amber : C.textLight }}
             >
               <span className="text-sm">{country.flag}</span>
-              {detected ? `Precios para ${country.name}` : "Detectando tu ubicación…"}
+              {detected
+                ? country.name === "Latinoamérica"
+                  ? "Precios orientativos en USD · LatAm"
+                  : `Precios para ${country.name}`
+                : "Detectando tu ubicación…"}
             </span>
+
+            {/* Prominent local price badge — only when detected */}
             {detected && (
-              <span className="text-[10px]" style={{ color: C.textLight }}>Precios estimados locales</span>
+              <div
+                className="inline-flex items-center gap-4 px-6 py-4 rounded-2xl border shadow-sm"
+                style={{ background: "white", borderColor: C.amber + "40" }}
+              >
+                <div className="text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: C.textLight }}>PawGuide</p>
+                  <p className="text-2xl font-black leading-none" style={{ color: C.primary }}>{country.pawguide}</p>
+                  <p className="text-[10px] mt-1" style={{ color: C.textLight }}>{country.pawguideSub}</p>
+                </div>
+                <div className="w-px h-10 rounded" style={{ background: C.border }} />
+                <div className="text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: C.textLight }}>Consulta presencial</p>
+                  <p className="text-2xl font-black leading-none" style={{ color: C.coral }}>{country.vet}</p>
+                  <p className="text-[10px] mt-1" style={{ color: C.textLight }}>{country.vetSub}</p>
+                </div>
+              </div>
             )}
           </div>
         </FadeIn>
