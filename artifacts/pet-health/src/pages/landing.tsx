@@ -1218,57 +1218,9 @@ export function Landing({ onStart }: LandingProps) {
       <Nav onStart={() => onStart()} />
       <Hero onStart={onStart} />
       <TrustTicker />
-
-      <ServiceSection
-        eyebrow="Consulta veterinaria"
-        headline="Orientación veterinaria personalizada, sin salir de casa"
-        body="Describe los síntomas de tu mascota y recibe un análisis completo basado en nuestro protocolo clínico especializado. Pasos concretos para hoy mismo, sin tecnicismos."
-        features={[
-          "Evaluación de síntomas en menos de 3 minutos",
-          "Plan de acción para hoy: qué hacer y qué evitar",
-          "Nivel de riesgo claro: bajo, medio o alto",
-          "Plan completo con recomendaciones de productos específicos",
-        ]}
-        pillText="El servicio más solicitado"
-        pillColor={C.primary}
-        pillBg={C.primaryPale}
-        cta="Iniciar consulta"
-        ctaColor={C.primary}
-        featureColor={C.primary}
-        image="/service-consult.png"
-        bg={C.bg}
-        onStart={() => onStart("urgente")}
-      />
-
-      <ServiceSection
-        eyebrow="Nutrición & Productos"
-        headline="Los productos correctos, disponibles en tu ciudad"
-        body="El sistema detecta tu país y recomienda marcas reales que puedes conseguir hoy mismo — Bravecto, Malaseb, FortiFlora — con indicación clara de dónde comprarlos."
-        features={[
-          "Marcas localizadas según tu país, no genéricas",
-          "Antipulgas, champús medicinales, probióticos, suplementos",
-          "Indicaciones claras: dosis, duración y dónde conseguirlos",
-          "Plan de uso para las próximas 2–6 semanas",
-        ]}
-        pillText="Recomendaciones por país"
-        pillColor={C.coral}
-        pillBg={C.coralPale}
-        cta="Ver recomendaciones"
-        ctaColor={C.coral}
-        featureColor={C.coral}
-        eyebrowColor={C.coral}
-        image="/service-products.png"
-        bg={C.bgPeach}
-        reverse
-        onStart={() => onStart("nutricion")}
-      />
-
+      <HowItWorks onStart={() => onStart()} />
       <StatsBar />
       <PriceComparison onStart={() => onStart()} />
-      <ServiceExtras />
-      <VitaminsSection onStart={() => onStart()} />
-      <HowItWorks onStart={() => onStart()} />
-      <ClinicDirectory onStart={() => onStart()} />
       <Testimonials />
       <FinalCTA onStart={() => onStart()} />
       <Footer />
