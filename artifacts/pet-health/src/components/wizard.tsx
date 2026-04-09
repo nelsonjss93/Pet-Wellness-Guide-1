@@ -735,6 +735,23 @@ export function Wizard() {
     }
   };
 
+  /* ── Instant local follow-up (keyword-based, zero latency) ── */
+  const getInstantFollowUp = (d: Partial<ConsultationData>): FollowUpQuestion => {
+    const desc = (d.description || "").toLowerCase();
+    const name = d.petName || "tu mascota";
+    if (/rasca|piel|comezón|alerg|roncha|pelo|dermat|picaz/i.test(desc))
+      return { question: `¿Has cambiado algo en el entorno de ${name} recientemente?`, options: ["Comida o snacks nuevos", "Contacto con otros animales", "Sin cambios recientes"] };
+    if (/vómit|vomit|diarr|estóm|comió|digesti|náuse|estreñ/i.test(desc))
+      return { question: `¿${name} pudo haber comido algo inusual?`, options: ["Posiblemente (basura, planta)", "Comida de humano", "Solo su comida habitual"] };
+    if (/coj|pata|camina|movil|salta|corre|artri|hueso|rengue/i.test(desc))
+      return { question: "¿El problema de movilidad es en una zona específica?", options: ["Pata o zona delantera", "Pata o zona trasera", "Todo el cuerpo en general"] };
+    if (/tos|estornud|respir|pulmón|bronquio|nariz|moco|jadea/i.test(desc))
+      return { question: `¿${name} convive con otros animales en casa?`, options: ["Sí, con perros", "Sí, con gatos u otros", "No, es el único"] };
+    if (/ojo|vista|lagrim|conjuntiv|nubla|parpad/i.test(desc))
+      return { question: `¿El problema ocular es en uno o en ambos ojos?`, options: ["Solo en un ojo", "En ambos ojos", "No estoy seguro"] };
+    return { question: `¿${name} ha estado en contacto con otros animales recientemente?`, options: ["Sí, en el parque o calle", "Solo con los de casa", "No, está aislado"] };
+  };
+
   /* ── Follow-up question fetch ── */
   const fetchFollowUp = async (consultData: Partial<ConsultationData>) => {
     setFollowUpLoading(true);
@@ -746,7 +763,7 @@ export function Wizard() {
       });
       if (res.ok) {
         const json = await res.json() as FollowUpQuestion;
-        setFollowUpQ(json);
+        setFollowUpQ(prev => prev ?? json); // don't overwrite if already set by instant fallback
       }
     } catch {
       // No follow-up available — skip
@@ -1057,7 +1074,12 @@ export function Wizard() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.08 + i * 0.09 }}
                       data-testid={`button-duration-${value}`}
-                      onClick={() => { setData({ ...data, duration: value }); setTimeout(nextStep, 380); }}
+                      onClick={() => {
+                        const newData = { ...data, duration: value };
+                        setData(newData);
+                        fetchFollowUp(newData); // ← prefetch now, while user reads step 3
+                        setTimeout(nextStep, 380);
+                      }}
                       className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium flex items-center gap-3 ${
                         data.duration === value
                           ? "bg-primary/10 border-primary text-primary"
@@ -1110,8 +1132,9 @@ export function Wizard() {
                         const newData = { ...data, appetite: value };
                         setData(newData);
                         setTimeout(() => {
+                          // If API hasn't responded yet, show local instant question (zero wait)
+                          if (!followUpQ) setFollowUpQ(getInstantFollowUp(newData));
                           nextStep(); // → step 4 (follow-up)
-                          fetchFollowUp(newData);
                         }, 560);
                       }}
                       className={`w-full text-left p-4 rounded-xl transition-all border-2 active:scale-[0.98] text-sm font-medium flex items-center gap-3 ${
@@ -1141,7 +1164,7 @@ export function Wizard() {
             exit={{ opacity: 0, x: -24 }}
             className="space-y-6"
           >
-            {followUpLoading || !followUpQ ? (
+            {!followUpQ ? (
               /* Loading the follow-up question */
               <div className="space-y-5">
                 <TypingBubble />
