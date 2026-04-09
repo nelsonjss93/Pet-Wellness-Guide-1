@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { detectCountryCode } from "@/lib/country-detect";
 import {
   ArrowRight, Star, Shield, Clock, CheckCircle, ChevronDown,
   Menu, X, Stethoscope, Package, HeartPulse, Zap, Sparkles, Leaf,
@@ -487,14 +488,8 @@ const SUPPLEMENTS = [
 ];
 
 function VitaminsSection({ onStart }: { onStart: () => void }) {
-  const [country, setCountry] = useState("XX");
-
-  useEffect(() => {
-    fetch("https://ipapi.co/country/")
-      .then((r) => r.text())
-      .then((code) => { if (code?.length === 2) setCountry(code.trim().toUpperCase()); })
-      .catch(() => {});
-  }, []);
+  // Use browser timezone — works behind proxies, no API call needed
+  const country = detectCountryCode();
 
   const ML_DOMAINS: Record<string, string> = {
     PE: "mercadolibre.com.pe", MX: "mercadolibre.com.mx", AR: "mercadolibre.com.ar",
@@ -726,6 +721,7 @@ const COUNTRY_PRICES: Record<string, { flag: string; name: string; pawguide: str
 };
 const DEFAULT_COUNTRY = { flag: "🌎", name: "Latinoamérica", pawguide: "USD 1.99", pawguideSub: "≈ S/7 · MXN 34 · COP 8,000", vet: "USD 20–50", vetSub: "≈ S/80 · MXN 400 · COP 90,000" };
 
+
 const COMPARISON_ROWS = [
   {
     label:   "Precio",
@@ -760,19 +756,10 @@ const COMPARISON_ROWS = [
 ];
 
 function PriceComparison({ onStart }: { onStart: () => void }) {
-  const [country, setCountry] = useState<typeof DEFAULT_COUNTRY>(DEFAULT_COUNTRY);
-  const [detected, setDetected] = useState(false);
-
-  useEffect(() => {
-    fetch("https://ipapi.co/country/")
-      .then(r => r.text())
-      .then(code => {
-        const c = COUNTRY_PRICES[code.trim().toUpperCase()];
-        if (c) { setCountry(c); }
-        setDetected(true); // always show callout, even with fallback prices
-      })
-      .catch(() => { setDetected(true); }); // show fallback on error too
-  }, []);
+  // Detect instantly via browser timezone — works behind any proxy
+  const code = detectCountryCode();
+  const country = COUNTRY_PRICES[code] ?? DEFAULT_COUNTRY;
+  const detected = true;
 
   const rows = COMPARISON_ROWS.map((row, i) =>
     i === 0

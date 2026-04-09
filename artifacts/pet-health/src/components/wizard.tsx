@@ -815,12 +815,11 @@ export function Wizard() {
   const [userCountry, setUserCountry] = useState("XX");
   const [selectedPlan, setSelectedPlan] = useState<"single" | "monthly" | "family">("single");
 
-  // Detect country once on mount (same API as landing)
+  // Detect country via browser timezone — works behind any proxy, instant
   useEffect(() => {
-    fetch("https://ipapi.co/country/")
-      .then((r) => r.text())
-      .then((code) => { if (code?.length === 2) setUserCountry(code.trim().toUpperCase()); })
-      .catch(() => {});
+    import("@/lib/country-detect").then(({ detectCountryCode }) => {
+      setUserCountry(detectCountryCode());
+    });
   }, []);
 
   // Save consultation to history when full plan is reached
