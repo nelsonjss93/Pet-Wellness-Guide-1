@@ -572,6 +572,149 @@ _Orientación generada por PawGuide · pawguide.pe_`;
 /* ═══════════════════════════════════════════════════════════
    MAIN WIZARD
 ═══════════════════════════════════════════════════════════ */
+/* ── Post-payment enrichment questions ──────────────────── */
+const POST_PAY_QS = [
+  {
+    id:      "age",
+    icon:    "🎂",
+    label:   "Edad",
+    q:       (name: string) => `¿Cuántos años tiene ${name}?`,
+    options: ["Cachorro (< 1 año)", "Joven (1–3 años)", "Adulto (3–8 años)", "Senior (8+ años)"],
+  },
+  {
+    id:      "meds",
+    icon:    "💊",
+    label:   "Medicación",
+    q:       () => "¿Está tomando algún medicamento actualmente?",
+    options: ["No", "Antiparasitario", "Otro medicamento", "No estoy seguro"],
+  },
+  {
+    id:      "prior",
+    icon:    "📋",
+    label:   "Historial",
+    q:       (name: string) => `¿Ha tenido este problema antes?`,
+    options: ["Primera vez", "Sí, a veces", "Sí, con frecuencia"],
+  },
+] as const;
+
+function getPersonalizedNotes(
+  petName: string,
+  age: string,
+  meds: string,
+  prior: string,
+): string[] {
+  const name = petName || "tu mascota";
+  const notes: string[] = [];
+
+  if (age === "Cachorro (< 1 año)")
+    notes.push(`Como cachorro, ${name} tiene el sistema inmune en desarrollo. Cualquier deterioro justifica consulta veterinaria antes de lo habitual.`);
+  else if (age === "Senior (8+ años)")
+    notes.push(`A los 8+ años los síntomas persistentes pueden tener causas crónicas (riñón, articulaciones, corazón). Un panel de sangre de rutina podría revelar más.`);
+
+  if (meds === "Antiparasitario")
+    notes.push(`${name} está bajo antiparasitario. Náuseas, letargo o pérdida de apetito son efectos secundarios comunes la primera semana — evalúa si coinciden.`);
+  else if (meds === "Otro medicamento")
+    notes.push(`Al estar bajo medicación, consulta con tu veterinario antes de agregar cualquier producto. Algunas combinaciones pueden ser contraproducentes.`);
+
+  if (prior === "Sí, con frecuencia")
+    notes.push(`La recurrencia frecuente sugiere una causa crónica (alergia, parasitosis, problema digestivo estructural). Vale investigar a fondo en la próxima visita presencial.`);
+  else if (prior === "Primera vez")
+    notes.push(`Primer episodio registrado → orienta a causa aguda reciente. Documenta cualquier cambio de entorno, alimento o contacto en los últimos 7 días.`);
+
+  return notes;
+}
+
+function PostPaymentQuestions({
+  petName,
+  onComplete,
+}: {
+  petName: string;
+  onComplete: (age: string, meds: string, prior: string) => void;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [done, setDone] = useState(false);
+
+  const handleAnswer = (answer: string) => {
+    const newAnswers = [...answers, answer];
+    setAnswers(newAnswers);
+    if (idx < POST_PAY_QS.length - 1) {
+      setIdx(idx + 1);
+    } else {
+      setDone(true);
+      onComplete(newAnswers[0] ?? "", newAnswers[1] ?? "", newAnswers[2] ?? "");
+    }
+  };
+
+  if (done) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="flex flex-col items-center gap-3 py-6 text-center"
+      >
+        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-2xl">✓</div>
+        <p className="text-sm font-semibold text-foreground">¡Gracias! Personalizando tu plan…</p>
+        <p className="text-xs text-muted-foreground">Incorporamos la información adicional para darte mejores recomendaciones.</p>
+      </motion.div>
+    );
+  }
+
+  const current = POST_PAY_QS[idx];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 }}
+      className="border border-primary/15 rounded-2xl bg-primary/5 p-5 space-y-4"
+    >
+      {/* Progress dots */}
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary/60">
+          Personaliza tu plan · {idx + 1}/{POST_PAY_QS.length}
+        </span>
+        <div className="flex gap-1.5">
+          {POST_PAY_QS.map((_, i) => (
+            <div
+              key={i}
+              className={`w-1.5 h-1.5 rounded-full transition-all ${i <= idx ? "bg-primary" : "bg-primary/20"}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Question */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={idx}
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -12 }}
+          className="space-y-3"
+        >
+          <p className="text-sm font-medium text-foreground leading-relaxed">
+            <span className="mr-1.5">{current.icon}</span>
+            {current.q(petName)}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {current.options.map((opt) => (
+              <motion.button
+                key={opt}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => handleAnswer(opt)}
+                className="text-left text-xs p-3 rounded-xl border border-border/50 bg-card hover:bg-primary/5 hover:border-primary/30 transition-all font-medium text-foreground leading-snug"
+              >
+                {opt}
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 /* ── Terms & Conditions Modal ────────────────────────────── */
 function TermsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
@@ -666,6 +809,9 @@ export function Wizard() {
   const [mpPrice, setMpPrice] = useState(1.99);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
+  const [petAge, setPetAge] = useState("");
+  const [petMedication, setPetMedication] = useState("");
+  const [priorHistory, setPriorHistory] = useState("");
 
   // Save consultation to history when full plan is reached
   useEffect(() => {
@@ -1226,7 +1372,22 @@ export function Wizard() {
 
         {/* ═══════════ STEP 5/6: Analyzing + Partial results + Paywall ═══════════ */}
         {(step === 5 || step === 6) && isAnalyzing && (
-          <AnalyzingScreen petName={data.petName} breedName={data.breed} />
+          <div className="space-y-5">
+            <AnalyzingScreen petName={data.petName} breedName={data.breed} />
+            {/* Post-payment enrichment questions — appear after 3s */}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3, duration: 0.6 }}>
+              {!(petAge && petMedication && priorHistory) && (
+                <PostPaymentQuestions
+                  petName={data.petName || "tu mascota"}
+                  onComplete={(age, meds, prior) => {
+                    setPetAge(age);
+                    setPetMedication(meds);
+                    setPriorHistory(prior);
+                  }}
+                />
+              )}
+            </motion.div>
+          </div>
         )}
 
         {(step === 5 || step === 6) && !isAnalyzing && diagnosis && (
@@ -1498,6 +1659,41 @@ export function Wizard() {
                 </p>
               </div>
             </motion.div>
+
+            {/* Personalized notes from post-payment questions */}
+            <AnimatePresence>
+              {(petAge || petMedication || priorHistory) && (() => {
+                const notes = getPersonalizedNotes(data.petName || "", petAge, petMedication, priorHistory);
+                return notes.length > 0 ? (
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}>
+                    <div className="rounded-2xl border border-lavender/30 bg-lavender/5 p-5 space-y-3" style={{ borderColor: "#9B8DC4" + "33", background: "#F5F3FF" }}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-base">✨</span>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.15em]" style={{ color: "#9B8DC4" }}>
+                          Notas personalizadas para {data.petName}
+                        </p>
+                      </div>
+                      {notes.map((note, i) => (
+                        <motion.p
+                          key={i}
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.28 + i * 0.1 }}
+                          className="text-sm leading-relaxed text-foreground"
+                        >
+                          {note}
+                        </motion.p>
+                      ))}
+                      <div className="flex gap-3 pt-1 flex-wrap">
+                        {petAge && <span className="text-[10px] bg-white/70 border border-border/30 rounded-full px-2.5 py-1 font-medium text-muted-foreground">🎂 {petAge}</span>}
+                        {petMedication && petMedication !== "No" && petMedication !== "No estoy seguro" && <span className="text-[10px] bg-white/70 border border-border/30 rounded-full px-2.5 py-1 font-medium text-muted-foreground">💊 {petMedication}</span>}
+                        {priorHistory && <span className="text-[10px] bg-white/70 border border-border/30 rounded-full px-2.5 py-1 font-medium text-muted-foreground">📋 {priorHistory}</span>}
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : null;
+              })()}
+            </AnimatePresence>
 
             {/* Breed health profile in full results */}
             <AnimatePresence>
