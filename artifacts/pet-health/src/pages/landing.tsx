@@ -432,6 +432,151 @@ function StatsBar() {
   );
 }
 
+/* ── Vitamins & Supplements ─────────────────────────────── */
+const SUPPLEMENTS = [
+  {
+    icon: "🐟",
+    name: "Omega-3 / Aceite de salmón",
+    forPets: "Perros y gatos",
+    benefit: "Mejora el pelo, reduce la inflamación de piel, apoya articulaciones y sistema inmune.",
+    brands: "Zesty Paws Omega Bites, Nordic Naturals, genérico de aceite de salmón",
+    color: C.sky,
+    bg: C.bgSky,
+    safe: "Seguro como suplemento diario",
+  },
+  {
+    icon: "🦠",
+    name: "Probiótico digestivo",
+    forPets: "Perros y gatos",
+    benefit: "Restaura la flora intestinal, alivia diarrea leve, reduce gases y mejora la digestión general.",
+    brands: "FortiFlora (Purina), Florentero, Proviable, Pro-Kolin",
+    color: C.primary,
+    bg: C.bgMint,
+    safe: "Especialmente útil post-antibióticos",
+  },
+  {
+    icon: "✨",
+    name: "Biotina + Zinc (pelo y piel)",
+    forPets: "Perros principalmente",
+    benefit: "Fortalece el manto, reduce pelada excesiva y mejora la condición de la piel en cuadros de alergia.",
+    brands: "Nutrivet Biotin, Virbac Nutriderma, Bio-Groom Biotin",
+    color: C.lavender,
+    bg: C.bgLavender,
+    safe: "Suplemento OTC sin contraindicaciones comunes",
+  },
+  {
+    icon: "🦴",
+    name: "Glucosamina + Condroitina",
+    forPets: "Perros adultos y senior",
+    benefit: "Protege el cartílago articular, reduce rigidez y dolor en displasia de cadera o artritis.",
+    brands: "Cosequin DS, Movoflex, VetRI Flex, Artroflex Vet",
+    color: C.coral,
+    bg: C.bgPeach,
+    safe: "Especialmente recomendado en razas grandes",
+  },
+  {
+    icon: "💊",
+    name: "Multivitamínico completo",
+    forPets: "Perros y gatos",
+    benefit: "Complemento nutricional general para mascotas con dieta casera, anemia leve o recuperación.",
+    brands: "Vitapet, NutriVet Multi, Vigoral, Beaphar Multivit",
+    color: C.amber,
+    bg: C.bgAmber,
+    safe: "Consulta dosis según el peso",
+  },
+];
+
+function VitaminsSection({ onStart }: { onStart: () => void }) {
+  const [country, setCountry] = useState("XX");
+
+  useEffect(() => {
+    fetch("https://ipapi.co/country/")
+      .then((r) => r.text())
+      .then((code) => { if (code?.length === 2) setCountry(code.trim().toUpperCase()); })
+      .catch(() => {});
+  }, []);
+
+  const ML_DOMAINS: Record<string, string> = {
+    PE: "mercadolibre.com.pe", MX: "mercadolibre.com.mx", AR: "mercadolibre.com.ar",
+    CO: "mercadolibre.com.co", CL: "mercadolibre.cl",    EC: "mercadolibre.com.ec",
+    UY: "mercadolibre.com.uy", BO: "mercadolibre.com.bo",
+  };
+  const mlDomain = ML_DOMAINS[country] ?? "mercadolibre.com";
+
+  return (
+    <section className="border-b py-24" style={{ borderColor: C.border, background: "white" }}>
+      <div className="max-w-7xl mx-auto px-6">
+        <FadeIn className="mb-14 text-center">
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.sky }}>Bienestar preventivo</span>
+          <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif] mb-4" style={{ color: C.text }}>
+            Suplementos seguros para tu mascota
+          </h2>
+          <p className="text-base max-w-lg mx-auto leading-relaxed" style={{ color: C.textMed }}>
+            Vitaminas y suplementos OTC respaldados por veterinarios, sin contraindicaciones con el manejo habitual. Puedes usarlos preventivamente o como apoyo al tratamiento.
+          </p>
+        </FadeIn>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {SUPPLEMENTS.map((s, i) => {
+            const mlUrl = `https://www.${mlDomain}/jm/search?as_word=${encodeURIComponent(s.name)}&utm_source=pawguide`;
+            return (
+              <FadeIn key={s.name} delay={i * 0.08}>
+                <div
+                  className="p-6 rounded-2xl space-y-4 h-full flex flex-col"
+                  style={{ background: s.bg, border: `1px solid ${s.color}22` }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-3xl leading-none">{s.icon}</span>
+                    <span
+                      className="text-[9px] font-bold px-2.5 py-1 rounded-full tracking-wide"
+                      style={{ background: s.color + "20", color: s.color }}
+                    >
+                      {s.forPets}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 flex-1">
+                    <h3 className="font-bold text-sm" style={{ color: C.text }}>{s.name}</h3>
+                    <p className="text-xs leading-relaxed" style={{ color: C.textMed }}>{s.benefit}</p>
+                    <p className="text-[11px] font-medium mt-2" style={{ color: s.color }}>
+                      ✓ {s.safe}
+                    </p>
+                    <p className="text-[10px] leading-relaxed" style={{ color: C.textLight }}>
+                      <strong>Marcas:</strong> {s.brands}
+                    </p>
+                  </div>
+                  <a
+                    href={mlUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    style={{ background: "#FFE600", color: "#333" }}
+                  >
+                    🛒 Ver en MercadoLibre
+                  </a>
+                </div>
+              </FadeIn>
+            );
+          })}
+        </div>
+
+        <FadeIn delay={0.45} className="mt-12 text-center space-y-3">
+          <p className="text-xs max-w-lg mx-auto" style={{ color: C.textLight }}>
+            Estos suplementos son de venta libre. Para casos específicos o síntomas activos, obtén una orientación personalizada primero.
+          </p>
+          <button
+            onClick={onStart}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:scale-[1.02]"
+            style={{ background: C.primaryPale, color: C.primary }}
+          >
+            Ver qué suplemento necesita mi mascota
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
 /* ── How it works ────────────────────────────────────────── */
 const STEPS = [
   { n: "01", icon: HeartPulse, title: "Describes los síntomas", body: "Cuéntanos qué pasa con tu mascota en 2 minutos. Sin tecnicismos — solo descríbelo como se lo contarías a un amigo.", color: C.coral, bg: C.coralPale },
@@ -1112,6 +1257,7 @@ export function Landing({ onStart }: LandingProps) {
       <StatsBar />
       <PriceComparison onStart={() => onStart()} />
       <ServiceExtras />
+      <VitaminsSection onStart={() => onStart()} />
       <HowItWorks onStart={() => onStart()} />
       <ClinicDirectory onStart={() => onStart()} />
       <Testimonials />

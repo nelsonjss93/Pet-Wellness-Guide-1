@@ -813,6 +813,7 @@ export function Wizard() {
   const [petMedication, setPetMedication] = useState("");
   const [priorHistory, setPriorHistory] = useState("");
   const [userCountry, setUserCountry] = useState("XX");
+  const [selectedPlan, setSelectedPlan] = useState<"single" | "monthly" | "family">("single");
 
   // Detect country once on mount (same API as landing)
   useEffect(() => {
@@ -1518,6 +1519,38 @@ export function Wizard() {
                       ))}
                     </div>
 
+                    {/* ── Plan selector ── */}
+                    <div className="space-y-2 text-left">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">Elige tu plan</p>
+                      {[
+                        { id: "single",  icon: "⚡", label: "Consulta única",          price: "USD 1.99",      sub: "Esta consulta · pago único",                         badge: null },
+                        { id: "monthly", icon: "♾️", label: "PawGuide Pro",            price: "USD 4.99/mes",  sub: "Consultas ilimitadas · 1 mascota",                   badge: "Más popular" },
+                        { id: "family",  icon: "🏠", label: "Plan Hogar",              price: "USD 5.99/mes",  sub: "Consultas ilimitadas · hasta 3 mascotas",            badge: "Mejor valor" },
+                      ].map((plan) => (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          onClick={() => setSelectedPlan(plan.id as typeof selectedPlan)}
+                          className={`w-full text-left rounded-xl border p-3 transition-all flex items-center gap-3 ${selectedPlan === plan.id ? "border-primary bg-primary/5 shadow-sm" : "border-border/50 bg-muted/20 hover:border-primary/30"}`}
+                        >
+                          <span className="text-xl leading-none">{plan.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-semibold text-foreground">{plan.label}</span>
+                              {plan.badge && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">{plan.badge}</span>}
+                            </div>
+                            <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">{plan.sub}</p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <span className="text-sm font-bold text-foreground">{plan.price}</span>
+                          </div>
+                          <div className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-all ${selectedPlan === plan.id ? "border-primary bg-primary" : "border-border"}`}>
+                            {selectedPlan === plan.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
                     {/* Email capture */}
                     <div className="space-y-1.5 text-left">
                       <label className="text-xs text-muted-foreground flex items-center gap-1.5">
@@ -1778,15 +1811,49 @@ export function Wizard() {
                           <MapPin className="w-3 h-3" />
                           {product.where}
                         </p>
-                        <a
-                          href={`https://www.google.com/search?q=${encodeURIComponent(product.name + " mercadolibre")}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-yellow-700 hover:text-yellow-800 hover:underline transition-colors"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          Buscar en MercadoLibre
-                        </a>
+                        {/* Affiliate buy links — country-aware */}
+                        {(() => {
+                          const ML_DOMAINS: Record<string, string> = {
+                            PE: "mercadolibre.com.pe", MX: "mercadolibre.com.mx",
+                            AR: "mercadolibre.com.ar", CO: "mercadolibre.com.co",
+                            CL: "mercadolibre.cl",    EC: "mercadolibre.com.ec",
+                            UY: "mercadolibre.com.uy", BO: "mercadolibre.com.bo",
+                            PY: "mercadolibre.com.py", VE: "mercadolibre.com.ve",
+                            BR: "mercadolibre.com.br", CR: "mercadolibre.co.cr",
+                            PA: "mercadolibre.com.pa", DO: "mercadolibre.com.do",
+                          };
+                          const domain = ML_DOMAINS[userCountry] ?? "mercadolibre.com";
+                          const query = encodeURIComponent(product.name);
+                          const mlUrl = `https://www.${domain}/jm/search?as_word=${query}&utm_source=pawguide`;
+                          const hasAmazon = ["MX"].includes(userCountry);
+                          const amazonUrl = `https://www.amazon.com.mx/s?k=${query}&tag=pawguide-20`;
+                          return (
+                            <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+                              <a
+                                href={mlUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-all hover:scale-[1.03] active:scale-[0.98]"
+                                style={{ background: "#FFE600", color: "#333" }}
+                              >
+                                <span className="text-base leading-none">🛒</span>
+                                Ver en MercadoLibre
+                              </a>
+                              {hasAmazon && (
+                                <a
+                                  href={amazonUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all hover:scale-[1.03]"
+                                  style={{ background: "#FF9900", color: "white" }}
+                                >
+                                  <span className="text-base leading-none">📦</span>
+                                  Ver en Amazon
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </motion.div>
                   ))}
