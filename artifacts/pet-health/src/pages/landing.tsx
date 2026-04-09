@@ -169,9 +169,9 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
           className="font-['DM_Serif_Display',serif] leading-[0.9] tracking-tight mb-5"
           style={{ fontSize: "clamp(2.6rem, 4.5vw, 4.2rem)", color: C.text }}
         >
-          Salud veterinaria,<br />
-          <span style={{ color: C.primary }}>redefinida</span><br />
-          para tu mascota.
+          ¿Tu mascota<br />
+          <span style={{ color: C.primary }}>no está bien</span><br />
+          y no sabes si es urgente?
         </motion.h1>
 
         {/* Subheadline */}
@@ -182,7 +182,7 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
           className="text-base leading-relaxed mb-7 max-w-sm"
           style={{ color: C.textMed }}
         >
-          Orientación veterinaria online — directa, sin filas, con un protocolo clínico especializado que te da una respuesta clara y confiable.
+          Describe los síntomas y en minutos tienes un plan clínico completo: qué está pasando, qué hacer hoy y si necesitas ir al veterinario.
         </motion.p>
 
         {/* CTA */}
