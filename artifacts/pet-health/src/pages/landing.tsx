@@ -125,7 +125,7 @@ const CATEGORIES = [
   { id: "urgente", label: "Consulta Urgente", description: "Síntomas que preocupan hoy", image: "/hero-dog.png", tag: "Rápido", accent: C.coral, accentPale: C.coralPale },
   { id: "piel", label: "Dermatología & Piel", description: "Picazón, alergias, ronchas", image: "/hero-cat.png", tag: "Muy frecuente", accent: C.lavender, accentPale: C.lavPale },
   { id: "bienestar", label: "Bienestar & Prevención", description: "Controles, vacunas, desparasitación", image: "/service-consult.png", tag: "Recomendado", accent: C.primary, accentPale: C.primaryPale },
-  { id: "nutricion", label: "Nutrición & Productos", description: "Dieta, suplementos, peso ideal", image: "/service-products.png", tag: "Con entrega", accent: C.amber, accentPale: C.amberPale },
+  { id: "nutricion", label: "Nutrición & Productos", description: "Dieta, suplementos, peso ideal", image: "/service-products.png", tag: "Por tu país", accent: C.amber, accentPale: C.amberPale },
 ];
 
 function Hero({ onStart }: { onStart: (cat: string) => void }) {
@@ -313,7 +313,7 @@ const TRUST_ITEMS = [
   "100% en línea",
   "Precios transparentes",
   "Disponible 24/7",
-  "Entrega de productos",
+  "Productos localizados para tu país",
   "Análisis avanzado de síntomas",
   "Toda Latinoamérica",
   "Sin filas · Sin esperas",
@@ -436,7 +436,7 @@ function StatsBar() {
 const STEPS = [
   { n: "01", icon: HeartPulse, title: "Describes los síntomas", body: "Cuéntanos qué pasa con tu mascota en 2 minutos. Sin tecnicismos — solo descríbelo como se lo contarías a un amigo.", color: C.coral, bg: C.coralPale },
   { n: "02", icon: Zap, title: "Nuestro sistema analiza y evalúa", body: "Nuestro protocolo clínico especializado procesa los síntomas, los compara con miles de casos documentados y determina el nivel de riesgo.", color: C.lavender, bg: C.lavPale },
-  { n: "03", icon: Package, title: "Recibes tu plan personalizado", body: "Pasos concretos para hoy, un plan a mediano plazo, y productos recomendados — con entrega a domicilio si los necesitas.", color: C.primary, bg: C.primaryPale },
+  { n: "03", icon: Package, title: "Recibes tu plan personalizado", body: "Pasos concretos para hoy, un plan a mediano plazo, y productos recomendados con marca real y dónde conseguirlos en tu ciudad.", color: C.primary, bg: C.primaryPale },
 ];
 
 function HowItWorks({ onStart }: { onStart: () => void }) {
@@ -599,7 +599,7 @@ const COMPARISON_ROWS = [
   },
   {
     label:   "Plan de acción",
-    pawguide:  { text: "Escrito y detallado", sub: "PDF descargable, WhatsApp", good: true },
+    pawguide:  { text: "Escrito y detallado", sub: "Legible en pantalla, fácil de guardar", good: true },
     vet:       { text: "Verbal en consulta", sub: "Te lo llevas de memoria", good: false },
   },
   {
@@ -748,7 +748,7 @@ function PriceComparison({ onStart }: { onStart: () => void }) {
 const EXTRAS = [
   { icon: Sparkles, title: "Protocolo clínico especializado", body: "Nuestro sistema analiza síntomas comparándolos con miles de casos clínicos documentados en perros y gatos.", color: C.lavender, bg: C.lavPale },
   { icon: Stethoscope, title: "Basado en casos reales", body: "El protocolo se desarrolló con documentación clínica veterinaria real y cubre los cuadros más frecuentes en LatAm.", color: C.primary, bg: C.primaryPale },
-  { icon: Package, title: "Productos reales", body: "Recomendamos marcas disponibles en toda Latinoamérica: Frontline, Malaseb, FortiFlora, Royal Canin y más.", color: C.coral, bg: C.coralPale },
+  { icon: Package, title: "Productos para tu país", body: "Detectamos tu ubicación y recomendamos marcas reales disponibles específicamente en tu país: Bravecto, Malaseb, FortiFlora y más.", color: C.coral, bg: C.coralPale },
   { icon: Leaf, title: "Seguimiento incluido", body: "Tu plan incluye qué hacer hoy, esta semana y en los próximos dos meses.", color: C.amber, bg: C.amberPale },
 ];
 
@@ -821,8 +821,8 @@ function FinalCTA({ onStart }: { onStart: () => void }) {
           <div className="flex items-center justify-center gap-6 pt-2 flex-wrap">
             {[
               { icon: Shield, text: "100% seguro" },
-              { icon: Clock, text: "Respuesta rápida" },
-              { icon: Stethoscope, text: "Vet certificado" },
+              { icon: Clock, text: "Respuesta en minutos" },
+              { icon: Stethoscope, text: "Orientación especializada" },
             ].map(({ icon: Icon, text }) => (
               <div key={text} className="flex items-center gap-1.5 text-xs" style={{ color: C.textMed }}>
                 <Icon className="w-3.5 h-3.5" style={{ color: C.primary }} />
@@ -1013,7 +1013,7 @@ function ClinicDirectory({ onStart }: { onStart: () => void }) {
               </div>
               <h3 className="font-bold text-base" style={{ color: C.text }}>Encuentra el vet más cercano</h3>
               <p className="text-sm leading-relaxed" style={{ color: C.textMed }}>
-                Con un clic te mostramos veterinarias abiertas ahora mismo en tu barrio, en cualquier ciudad de Latinoamérica, sin necesidad de registro.
+                Con un clic te abrimos el mapa con veterinarias cerca de tu ubicación actual en Google Maps, en cualquier ciudad de Latinoamérica.
               </p>
             </div>
           </FadeIn>
@@ -1088,15 +1088,15 @@ export function Landing({ onStart }: LandingProps) {
 
       <ServiceSection
         eyebrow="Nutrición & Productos"
-        headline="Los productos correctos, entregados en casa"
-        body="Nuestro sistema recomienda productos OTC específicos con nombre de marca real — Frontline, Malaseb, FortiFlora — con explicación de por qué y dónde conseguirlos."
+        headline="Los productos correctos, disponibles en tu ciudad"
+        body="El sistema detecta tu país y recomienda marcas reales que puedes conseguir hoy mismo — Bravecto, Malaseb, FortiFlora — con indicación clara de dónde comprarlos."
         features={[
-          "Marcas reales disponibles en toda Latinoamérica",
+          "Marcas localizadas según tu país, no genéricas",
           "Antipulgas, champús medicinales, probióticos, suplementos",
-          "Indicaciones claras: dosis, duración, dónde comprar",
+          "Indicaciones claras: dosis, duración y dónde conseguirlos",
           "Plan de uso para las próximas 2–6 semanas",
         ]}
-        pillText="Con entrega a domicilio disponible"
+        pillText="Recomendaciones por país"
         pillColor={C.coral}
         pillBg={C.coralPale}
         cta="Ver recomendaciones"
