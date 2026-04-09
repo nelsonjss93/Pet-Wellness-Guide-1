@@ -572,6 +572,83 @@ _Orientación generada por PawGuide · pawguide.pe_`;
 /* ═══════════════════════════════════════════════════════════
    MAIN WIZARD
 ═══════════════════════════════════════════════════════════ */
+/* ── Terms & Conditions Modal ────────────────────────────── */
+function TermsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.55)" }}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border/30">
+          <h2 className="text-base font-bold text-foreground">Términos de Uso — PawGuide</h2>
+          <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors">
+            <span className="text-muted-foreground text-lg leading-none">×</span>
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5 text-sm text-muted-foreground leading-relaxed">
+          <div className="bg-amber-50 border border-amber-200/60 rounded-xl px-4 py-3 text-amber-800 text-xs">
+            <strong>Resumen importante:</strong> PawGuide ofrece orientación informativa, NO diagnóstico veterinario. Al usar el servicio aceptas que entiendes esta distinción.
+          </div>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">1. Naturaleza del servicio</h3>
+            <p>PawGuide es una plataforma de orientación informativa sobre salud animal. La información proporcionada <strong>no constituye diagnóstico veterinario, prescripción médica ni consejo clínico profesional</strong>. El servicio se basa en pautas generales de cuidado animal y no evalúa el caso específico de tu mascota de forma presencial.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">2. No sustitución del veterinario</h3>
+            <p>Este servicio <strong>no reemplaza</strong> la consulta con un médico veterinario titulado. Ante síntomas graves, emergencias, deterioro rápido del estado de tu mascota o cualquier duda sobre su salud, debes acudir de inmediato a un veterinario presencial.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">3. Limitación de responsabilidad</h3>
+            <p>PawGuide y sus operadores no asumen responsabilidad alguna por las decisiones médicas, de cuidado o tratamiento que el usuario tome con base en la orientación proporcionada. El usuario asume toda responsabilidad por las acciones tomadas respecto a su mascota.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">4. Medicamentos y productos</h3>
+            <p>Cualquier mención de productos, marcas o cuidados tiene carácter ilustrativo y general. <strong>No administres medicamentos a tu mascota sin consultar antes con un veterinario</strong>, especialmente antibióticos, antiparasitarios o corticosteroides.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">5. Pago y reembolsos</h3>
+            <p>El servicio es digital e inmediato. Una vez entregada la orientación completa, no se realizan reembolsos. El pago se procesa mediante MercadoPago bajo sus propios términos y condiciones. El precio es de USD 1.99 por consulta.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">6. Privacidad de datos</h3>
+            <p>Los datos ingresados (especie de mascota, síntomas, nombre) se utilizan exclusivamente para generar la orientación solicitada durante esa sesión. No almacenamos datos personales sensibles ni los compartimos con terceros con fines comerciales.</p>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-foreground mb-1.5">7. Jurisdicción</h3>
+            <p>Estos términos se rigen por las leyes aplicables en el país de operación del usuario. Cualquier controversia se someterá a los tribunales competentes de la República del Perú, sin perjuicio de normas locales de protección al consumidor en cada país.</p>
+          </section>
+
+          <p className="text-xs text-muted-foreground/60 pt-2 border-t border-border/20">Última actualización: abril 2025 · PawGuide es un servicio de orientación informativa sobre salud animal.</p>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-border/20">
+          <button
+            onClick={onClose}
+            className="w-full h-10 bg-primary text-primary-foreground font-semibold rounded-xl text-sm hover:bg-primary/90 transition-colors"
+          >
+            Entendido — cerrar
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 export function Wizard() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Partial<ConsultationData>>({ petType: "Perro" });
@@ -587,6 +664,8 @@ export function Wizard() {
   const [consultHistory, setConsultHistory] = useState<ConsultationRecord[]>(() => getHistory());
   const [mpPaymentOpen, setMpPaymentOpen] = useState(false);
   const [mpPrice, setMpPrice] = useState(1.99);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
 
   // Save consultation to history when full plan is reached
   useEffect(() => {
@@ -1260,6 +1339,27 @@ export function Wizard() {
                       />
                     </div>
 
+                    {/* T&C Checkbox */}
+                    <label className="flex items-start gap-2.5 text-left cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={termsAccepted}
+                        onChange={(e) => setTermsAccepted(e.target.checked)}
+                        className="mt-0.5 w-3.5 h-3.5 shrink-0 rounded border-border accent-primary cursor-pointer"
+                      />
+                      <span className="text-[11px] text-muted-foreground leading-relaxed">
+                        Acepto los{" "}
+                        <button
+                          type="button"
+                          onClick={(e) => { e.preventDefault(); setTermsModalOpen(true); }}
+                          className="underline text-primary hover:text-primary/80 transition-colors font-medium"
+                        >
+                          Términos de Uso
+                        </button>
+                        {" "}y entiendo que PawGuide provee orientación informativa, no diagnóstico veterinario. En emergencias, acudiré al veterinario.
+                      </span>
+                    </label>
+
                     <AnimatePresence mode="wait">
                       {mpPaymentOpen ? (
                         /* ── MP waiting state ── */
@@ -1304,8 +1404,8 @@ export function Wizard() {
                           <Button
                             data-testid="button-unlock"
                             onClick={handleUnlock}
-                            disabled={isProcessing}
-                            className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-12 shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 transition-all text-sm border-0"
+                            disabled={isProcessing || !termsAccepted}
+                            className="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold rounded-xl h-12 shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 transition-all text-sm border-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                           >
                             {isProcessing ? (
                               <span className="flex items-center gap-2">
@@ -1365,6 +1465,16 @@ export function Wizard() {
                 Pasos claros para ayudar a <span className="font-semibold text-foreground">{data.petName}</span> a sentirse mejor.
               </motion.p>
             </div>
+
+            {/* Legal disclaimer */}
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
+              <div className="flex gap-2.5 items-start bg-amber-50 border border-amber-200/50 rounded-xl px-4 py-3">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  <strong>Orientación informativa:</strong> Este plan no reemplaza la consulta con un veterinario titulado. Si los síntomas empeoran o son graves, busca atención veterinaria presencial de inmediato.
+                </p>
+              </div>
+            </motion.div>
 
             {/* Breed health profile in full results */}
             <AnimatePresence>
@@ -1643,6 +1753,11 @@ export function Wizard() {
           </motion.div>
         )}
 
+      </AnimatePresence>
+
+      {/* Terms Modal */}
+      <AnimatePresence>
+        {termsModalOpen && <TermsModal open={termsModalOpen} onClose={() => setTermsModalOpen(false)} />}
       </AnimatePresence>
     </div>
   );

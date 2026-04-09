@@ -836,27 +836,104 @@ function FinalCTA({ onStart }: { onStart: () => void }) {
   );
 }
 
-/* ── Footer ──────────────────────────────────────────────── */
-function Footer() {
+/* ── Footer Terms Modal ──────────────────────────────────── */
+function FooterTermsModal({ open, type, onClose }: { open: boolean; type: "terms" | "privacy"; onClose: () => void }) {
+  if (!open) return null;
+  const isTerms = type === "terms";
   return (
-    <footer className="border-t py-10" style={{ borderColor: C.border, background: "white" }}>
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: C.primary }}>
-            <span className="text-white font-bold text-xs font-serif italic">P</span>
-          </div>
-          <span className="font-semibold text-sm" style={{ color: C.text }}>PawGuide</span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.55)" }} onClick={onClose}>
+      <div
+        className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: C.border }}>
+          <h2 className="text-base font-bold" style={{ color: C.text }}>
+            {isTerms ? "Términos de Uso — PawGuide" : "Política de Privacidad — PawGuide"}
+          </h2>
+          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-xl transition-colors hover:opacity-60" style={{ color: C.textLight }}>×</button>
         </div>
-        <p className="text-xs text-center" style={{ color: C.textLight }}>
-          © 2025 PawGuide. Orientación veterinaria online. No sustituye una consulta presencial urgente.
-        </p>
-        <div className="flex items-center gap-5">
-          {["Términos", "Privacidad", "Contacto"].map((l) => (
-            <a key={l} href="#" className="text-xs transition-colors hover:opacity-80" style={{ color: C.textLight }}>{l}</a>
-          ))}
+        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5 text-sm leading-relaxed" style={{ color: C.textMed }}>
+          {isTerms ? (
+            <>
+              <div className="rounded-xl px-4 py-3 text-xs" style={{ background: C.amberPale, color: "#92600A" }}>
+                <strong>Resumen:</strong> PawGuide ofrece orientación informativa, NO diagnóstico veterinario. Al usar el servicio aceptas que entiendes esta distinción.
+              </div>
+              {[
+                ["1. Naturaleza del servicio", "PawGuide es una plataforma de orientación informativa sobre salud animal. La información proporcionada no constituye diagnóstico veterinario, prescripción médica ni consejo clínico profesional."],
+                ["2. No sustitución del veterinario", "Este servicio no reemplaza la consulta con un médico veterinario titulado. Ante síntomas graves o emergencias, debes acudir de inmediato a un veterinario presencial."],
+                ["3. Limitación de responsabilidad", "PawGuide y sus operadores no asumen responsabilidad por las decisiones de cuidado o tratamiento que el usuario tome. El usuario asume toda responsabilidad por las acciones respecto a su mascota."],
+                ["4. Medicamentos y productos", "Cualquier mención de productos tiene carácter ilustrativo. No administres medicamentos a tu mascota sin consultar antes con un veterinario."],
+                ["5. Pago y reembolsos", "El servicio es digital e inmediato. Una vez entregada la orientación completa, no se realizan reembolsos. El pago se procesa mediante MercadoPago. Precio: USD 1.99 por consulta."],
+                ["6. Jurisdicción", "Estos términos se rigen por las leyes aplicables en el país del usuario. Las controversias se someterán a los tribunales competentes de la República del Perú."],
+              ].map(([title, body]) => (
+                <section key={title}>
+                  <h3 className="font-bold mb-1.5" style={{ color: C.text }}>{title}</h3>
+                  <p>{body}</p>
+                </section>
+              ))}
+            </>
+          ) : (
+            <>
+              {[
+                ["Datos que recopilamos", "Solo recopilamos los datos que ingresas voluntariamente: especie y nombre de tu mascota, síntomas descritos, y correo electrónico opcional. No recopilamos datos de identificación personal obligatorios."],
+                ["Uso de los datos", "Los datos de la consulta se usan exclusivamente para generar la orientación veterinaria solicitada. El correo electrónico, si lo proporcionas, se usa solo para enviarte el plan de salud."],
+                ["Almacenamiento local", "El historial de consultas se almacena localmente en tu dispositivo (localStorage). PawGuide no tiene acceso a este historial desde sus servidores."],
+                ["Terceros", "Utilizamos MercadoPago para el procesamiento de pagos (con sus propios términos) y servicios de IA para generar orientación (sin compartir datos personales identificables)."],
+                ["No venta de datos", "No vendemos, alquilamos ni comercializamos tus datos personales a terceros bajo ninguna circunstancia."],
+                ["Contacto", "Para consultas sobre privacidad, puedes escribirnos. Tus datos son tratados con estricta confidencialidad."],
+              ].map(([title, body]) => (
+                <section key={title}>
+                  <h3 className="font-bold mb-1.5" style={{ color: C.text }}>{title}</h3>
+                  <p>{body}</p>
+                </section>
+              ))}
+            </>
+          )}
+          <p className="text-xs pt-2 border-t" style={{ color: C.textLight, borderColor: C.border }}>Última actualización: abril 2025 · PawGuide</p>
+        </div>
+        <div className="px-6 py-4 border-t" style={{ borderColor: C.border }}>
+          <button
+            onClick={onClose}
+            className="w-full h-10 rounded-xl text-sm font-semibold text-white transition-colors hover:opacity-90"
+            style={{ background: C.primary }}
+          >
+            Entendido — cerrar
+          </button>
         </div>
       </div>
-    </footer>
+    </div>
+  );
+}
+
+/* ── Footer ──────────────────────────────────────────────── */
+function Footer() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<"terms" | "privacy">("terms");
+
+  const openModal = (type: "terms" | "privacy") => { setModalType(type); setModalOpen(true); };
+
+  return (
+    <>
+      <footer className="border-t py-10" style={{ borderColor: C.border, background: "white" }}>
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: C.primary }}>
+              <span className="text-white font-bold text-xs font-serif italic">P</span>
+            </div>
+            <span className="font-semibold text-sm" style={{ color: C.text }}>PawGuide</span>
+          </div>
+          <p className="text-xs text-center" style={{ color: C.textLight }}>
+            © 2025 PawGuide. Orientación veterinaria online. No sustituye una consulta presencial urgente.
+          </p>
+          <div className="flex items-center gap-5">
+            <button onClick={() => openModal("terms")} className="text-xs transition-opacity hover:opacity-60" style={{ color: C.textLight }}>Términos</button>
+            <button onClick={() => openModal("privacy")} className="text-xs transition-opacity hover:opacity-60" style={{ color: C.textLight }}>Privacidad</button>
+            <a href="mailto:hola@pawguide.app" className="text-xs transition-opacity hover:opacity-60" style={{ color: C.textLight }}>Contacto</a>
+          </div>
+        </div>
+      </footer>
+      <FooterTermsModal open={modalOpen} type={modalType} onClose={() => setModalOpen(false)} />
+    </>
   );
 }
 
