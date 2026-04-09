@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { detectCountryCode } from "@/lib/country-detect";
 import {
   ArrowRight, Star, Shield, Clock, CheckCircle, ChevronDown,
   Menu, X, Stethoscope, Package, HeartPulse, Zap, Sparkles, Leaf,
   Phone, MapPin, Building2
 } from "lucide-react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 
 interface LandingProps {
   onStart: (category?: string) => void;
@@ -122,6 +122,17 @@ function Nav({ onStart }: { onStart: () => void }) {
 }
 
 /* ── Hero ────────────────────────────────────────────────── */
+const ROTATING_SYMPTOMS = [
+  { text: "vomitó esta mañana",         pet: "Tu perro",   color: C.coral },
+  { text: "no quiere comer desde ayer", pet: "Tu gata",    color: C.amber },
+  { text: "se rasca sin parar",         pet: "Tu perro",   color: C.sky   },
+  { text: "tiene el ojo rojo",          pet: "Tu gato",    color: C.lavender },
+  { text: "está decaída y quieta",      pet: "Tu mascota", color: C.primary },
+  { text: "cojea y no sabes por qué",   pet: "Tu perro",   color: C.coral },
+  { text: "estornuda con frecuencia",   pet: "Tu gata",    color: C.amber },
+  { text: "tiene la piel irritada",     pet: "Tu perro",   color: C.sky   },
+];
+
 const CATEGORIES = [
   { id: "urgente", label: "Consulta Urgente", description: "Síntomas que preocupan hoy", image: "/hero-dog.png", tag: "Rápido", accent: C.coral, accentPale: C.coralPale },
   { id: "piel", label: "Dermatología & Piel", description: "Picazón, alergias, ronchas", image: "/hero-cat.png", tag: "Muy frecuente", accent: C.lavender, accentPale: C.lavPale },
@@ -130,6 +141,22 @@ const CATEGORIES = [
 ];
 
 function Hero({ onStart }: { onStart: (cat: string) => void }) {
+  const [idx, setIdx] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIdx(i => (i + 1) % ROTATING_SYMPTOMS.length);
+        setVisible(true);
+      }, 350);
+    }, 2800);
+    return () => clearInterval(interval);
+  }, []);
+
+  const current = ROTATING_SYMPTOMS[idx];
+
   return (
     <section
       className="relative flex flex-col md:flex-row"
@@ -162,18 +189,61 @@ function Hero({ onStart }: { onStart: (cat: string) => void }) {
           <span className="text-sm font-medium" style={{ color: C.textMed }}>+25,000 dueños en Latinoamérica</span>
         </motion.div>
 
-        {/* Headline */}
-        <motion.h1
+        {/* Headline — rotating symptom */}
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="font-['DM_Serif_Display',serif] leading-[0.9] tracking-tight mb-5"
-          style={{ fontSize: "clamp(2.6rem, 4.5vw, 4.2rem)", color: C.text }}
+          className="mb-5"
         >
-          ¿Tu mascota<br />
-          <span style={{ color: C.primary }}>no está bien</span><br />
-          y no sabes si es urgente?
-        </motion.h1>
+          <h1
+            className="font-['DM_Serif_Display',serif] leading-[1.05] tracking-tight"
+            style={{ fontSize: "clamp(2.4rem, 4.2vw, 4rem)", color: C.text }}
+          >
+            {/* Rotating pet + symptom line */}
+            <span
+              className="block transition-all duration-300"
+              style={{
+                opacity: visible ? 1 : 0,
+                transform: visible ? "translateY(0)" : "translateY(-10px)",
+                color: current.color,
+              }}
+            >
+              {current.pet}
+            </span>
+            <span
+              className="block transition-all duration-300 italic"
+              style={{
+                opacity: visible ? 1 : 0,
+                transform: visible ? "translateY(0)" : "translateY(-8px)",
+                color: current.color,
+                transitionDelay: visible ? "40ms" : "0ms",
+              }}
+            >
+              {current.text}.
+            </span>
+            {/* Fixed bottom line */}
+            <span className="block mt-1" style={{ color: C.text, fontStyle: "normal" }}>
+              ¿Es urgente?
+            </span>
+          </h1>
+
+          {/* Symptom dots indicator */}
+          <div className="flex items-center gap-1.5 mt-3">
+            {ROTATING_SYMPTOMS.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => { setVisible(false); setTimeout(() => { setIdx(i); setVisible(true); }, 200); }}
+                className="transition-all duration-300 rounded-full"
+                style={{
+                  width: i === idx ? "20px" : "6px",
+                  height: "6px",
+                  background: i === idx ? current.color : C.border,
+                }}
+              />
+            ))}
+          </div>
+        </motion.div>
 
         {/* Subheadline */}
         <motion.p
