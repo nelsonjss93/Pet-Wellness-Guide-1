@@ -273,21 +273,26 @@ const PET_OPTIONS = [
 ];
 
 /* ── Analyzing screen ───────────────────────────────────── */
-const ANALYSIS_PHRASES = [
-  "Evaluando los síntomas reportados...",
-  "Consultando nuestra base de conocimientos...",
-  "Determinando nivel de riesgo...",
-  "Preparando tu orientación personalizada...",
+const ANALYSIS_STEPS = [
+  { label: "Recibiendo información clínica",       delay: 0.3  },
+  { label: "Comparando con patrones de síntomas",  delay: 1.2  },
+  { label: "Evaluando nivel de urgencia",           delay: 2.2  },
+  { label: "Revisando base de conocimientos",       delay: 3.1  },
+  { label: "Preparando plan personalizado",         delay: 4.0  },
 ];
 
 function AnalyzingScreen({ petName, breedName }: { petName?: string; breedName?: string }) {
-  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [doneSteps, setDoneSteps] = useState<number[]>([]);
   const [factIdx] = useState(() => Math.floor(Math.random() * FUN_FACTS.length));
 
   useEffect(() => {
-    const t = setInterval(() => setPhraseIdx((i) => (i + 1) % ANALYSIS_PHRASES.length), 1500);
-    return () => clearInterval(t);
+    const timers = ANALYSIS_STEPS.map((s, i) =>
+      setTimeout(() => setDoneSteps((prev) => [...prev, i]), s.delay * 1000)
+    );
+    return () => timers.forEach(clearTimeout);
   }, []);
+
+  const activeIdx = doneSteps.length < ANALYSIS_STEPS.length ? doneSteps.length : ANALYSIS_STEPS.length - 1;
 
   return (
     <motion.div
@@ -295,46 +300,83 @@ function AnalyzingScreen({ petName, breedName }: { petName?: string; breedName?:
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex flex-col items-center justify-center py-20 gap-8"
+      className="flex flex-col items-center py-12 gap-8 max-w-sm mx-auto w-full"
     >
-      <div className="relative">
-        <motion.div
-          className="w-20 h-20 rounded-full border-4 border-primary/20 border-t-primary"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Heart className="w-7 h-7 text-primary" strokeWidth={1.5} />
+      {/* Header */}
+      <div className="text-center space-y-1.5">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-3">
+          <Heart className="w-6 h-6 text-primary" strokeWidth={1.5} />
         </div>
+        <h3 className="text-lg font-semibold text-foreground">
+          Analizando a {petName || "tu mascota"}{breedName ? ` (${breedName})` : ""}
+        </h3>
+        <p className="text-sm text-muted-foreground">Nuestro protocolo clínico está procesando cada síntoma</p>
       </div>
-      <div className="text-center space-y-2 max-w-xs">
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={phraseIdx}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3 }}
-            className="text-foreground font-medium"
-          >
-            {ANALYSIS_PHRASES[phraseIdx]}
-          </motion.p>
-        </AnimatePresence>
-        {petName && (
-          <p className="text-muted-foreground text-sm">
-            Analizando el caso de <span className="font-semibold text-foreground">{petName}</span>
-            {breedName ? ` (${breedName})` : ""}…
-          </p>
-        )}
+
+      {/* Sequential steps */}
+      <div className="w-full space-y-2.5">
+        {ANALYSIS_STEPS.map((step, i) => {
+          const isDone = doneSteps.includes(i);
+          const isActive = i === activeIdx && !isDone;
+          return (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: i <= activeIdx || isDone ? 1 : 0.25, x: 0 }}
+              transition={{ duration: 0.4, delay: step.delay * 0.8 }}
+              className={`flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-all duration-500 ${
+                isDone
+                  ? "bg-primary/8 border-primary/20"
+                  : isActive
+                  ? "bg-muted/50 border-border/60 shadow-sm"
+                  : "bg-muted/20 border-border/20"
+              }`}
+            >
+              {/* Status icon */}
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all duration-400 ${
+                isDone ? "bg-primary" : isActive ? "bg-muted border-2 border-primary/40" : "bg-muted/60 border border-border/30"
+              }`}>
+                {isDone ? (
+                  <motion.svg
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                    className="w-3.5 h-3.5 text-white"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </motion.svg>
+                ) : isActive ? (
+                  <motion.div
+                    className="w-2 h-2 rounded-full bg-primary"
+                    animate={{ scale: [1, 1.4, 1] }}
+                    transition={{ repeat: Infinity, duration: 1 }}
+                  />
+                ) : (
+                  <div className="w-2 h-2 rounded-full bg-border" />
+                )}
+              </div>
+              <span className={`text-sm font-medium transition-colors duration-300 ${
+                isDone ? "text-primary" : isActive ? "text-foreground" : "text-muted-foreground/50"
+              }`}>
+                {step.label}
+              </span>
+              {isActive && (
+                <span className="ml-auto text-[10px] font-semibold text-primary/60 animate-pulse">en curso</span>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
-      {/* Fun fact pill */}
+
+      {/* Fun fact */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.5, duration: 0.4 }}
-        className="max-w-xs bg-secondary/60 border border-border/40 rounded-2xl px-4 py-3 text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 0.5 }}
+        className="w-full bg-secondary/50 border border-border/30 rounded-2xl px-4 py-3"
       >
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
+        <p className="text-[11px] text-muted-foreground leading-relaxed text-center">
           <span className="font-semibold text-primary/80">¿Sabías que?</span> {FUN_FACTS[factIdx]}
         </p>
       </motion.div>
@@ -814,6 +856,7 @@ export function Wizard() {
   const [priorHistory, setPriorHistory] = useState("");
   const [userCountry, setUserCountry] = useState("XX");
   const [selectedPlan, setSelectedPlan] = useState<"single" | "monthly" | "family">("single");
+  const [emergencyDetected, setEmergencyDetected] = useState(false);
 
   // Detect country via browser timezone — works behind any proxy, instant
   useEffect(() => {
@@ -861,9 +904,15 @@ export function Wizard() {
     !!data.description &&
     (data.petType !== "Otro" || !!data.customPetType?.trim());
 
+  const EMERGENCY_REGEX = /sangr[ae]|convuls|no respira|dificultad para respirar|atropell|colapso|desmay|veneno|tóxico|toxicos|inconsciente|moribund|fractura|shock|paraliz|sin pulso/i;
+
   const handleStart = () => {
     if (!canStart) return;
-    // Fetch breed info in background when starting — shows in results, not the form
+    if (EMERGENCY_REGEX.test(data.description || "")) {
+      setEmergencyDetected(true);
+      return;
+    }
+    setEmergencyDetected(false);
     if (data.breed && data.petType !== "Otro") {
       fetchBreedInfo(data.petType!, data.breed);
     }
@@ -1176,13 +1225,86 @@ export function Wizard() {
                 {/* Description */}
                 <div className="space-y-2.5">
                   <label className="text-sm font-semibold text-foreground/80 tracking-wide">¿Qué está pasando?</label>
+                  {/* Symptom quick-select chips */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { label: "Vómitos",       text: "Está vomitando" },
+                      { label: "No come",        text: "No quiere comer" },
+                      { label: "Diarrea",        text: "Tiene diarrea" },
+                      { label: "Letárgico",      text: "Está muy decaído y sin energía" },
+                      { label: "Se rasca",       text: "Se rasca constantemente" },
+                      { label: "Ojos rojos",     text: "Tiene los ojos rojos o con secreción" },
+                      { label: "Cojea",          text: "Está cojeando" },
+                      { label: "Estornuda",      text: "Estornuda con frecuencia" },
+                      { label: "Mucho sed",      text: "Bebe mucha agua" },
+                      { label: "Pérdida de pelo", text: "Le está cayendo mucho pelo" },
+                    ].map(({ label, text }) => {
+                      const active = (data.description || "").includes(text);
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => {
+                            const current = data.description || "";
+                            const next = active
+                              ? current.replace(text, "").replace(/^[,.\s]+|[,.\s]+$/g, "").trim()
+                              : current ? `${current.trimEnd()}. ${text}` : text;
+                            setData({ ...data, description: next });
+                          }}
+                          className={`text-xs px-3 py-1.5 rounded-full border transition-all duration-150 font-medium ${
+                            active
+                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                              : "bg-muted/40 text-muted-foreground border-border/40 hover:bg-secondary/60 hover:text-foreground hover:border-primary/30"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <Textarea
-                    placeholder="Describe brevemente lo que notaste. Por ejemplo: 'Se rasca las orejas constantemente' o 'No tocó el desayuno'..."
-                    className="min-h-[120px] rounded-xl text-sm p-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all resize-none leading-relaxed"
+                    placeholder="O describe con tus palabras: 'Se rasca las orejas constantemente' o 'No tocó el desayuno'..."
+                    className="min-h-[110px] rounded-xl text-sm p-4 bg-muted/40 border-border/50 focus-visible:ring-primary/40 focus-visible:bg-background transition-all resize-none leading-relaxed"
                     value={data.description || ""}
                     onChange={(e) => setData({ ...data, description: e.target.value })}
                     data-testid="textarea-description"
                   />
+                  {/* Emergency alert — shown when dangerous keywords detected */}
+                  <AnimatePresence>
+                    {emergencyDetected && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.3 }}
+                        className="rounded-2xl border-2 border-red-400/60 bg-red-50 p-4 flex gap-3"
+                      >
+                        <div className="shrink-0 mt-0.5">
+                          <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
+                            <span className="text-lg">🚨</span>
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-red-700 mb-1">Situación de urgencia detectada</p>
+                          <p className="text-xs text-red-600/90 leading-relaxed">
+                            Los síntomas que describes pueden ser una emergencia. <strong>Lleva a tu mascota al veterinario más cercano ahora</strong>, sin esperar.
+                          </p>
+                          <div className="flex gap-2 mt-3 flex-wrap">
+                            <button
+                              onClick={() => {
+                                setEmergencyDetected(false);
+                                if (data.breed && data.petType !== "Otro") fetchBreedInfo(data.petType!, data.breed);
+                                nextStep();
+                              }}
+                              className="text-xs font-semibold text-red-700 underline underline-offset-2 hover:text-red-800"
+                            >
+                              Entendido, de todas formas quiero ver orientación
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <Button
