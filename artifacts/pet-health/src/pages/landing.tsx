@@ -562,6 +562,138 @@ function Testimonials() {
   );
 }
 
+/* ── Price comparison ───────────────────────────────────── */
+const COMPARISON_ROWS = [
+  {
+    label:   "Precio",
+    pawguide:  { text: "USD 1.99", sub: "≈ S/7 · MXN 34 · COP 8,000", good: true },
+    vet:       { text: "USD 20–50", sub: "≈ S/80 · MXN 400 · COP 90,000", good: false },
+  },
+  {
+    label:   "Disponibilidad",
+    pawguide:  { text: "24/7, al instante", sub: "Sin cita, sin esperar", good: true },
+    vet:       { text: "Horario de clínica", sub: "Solo en horas de atención", good: false },
+  },
+  {
+    label:   "Tiempo de espera",
+    pawguide:  { text: "3 minutos", sub: "Resultado inmediato", good: true },
+    vet:       { text: "Días o semanas", sub: "Turnos con semanas de anticipación", good: false },
+  },
+  {
+    label:   "Plan de acción",
+    pawguide:  { text: "Escrito y detallado", sub: "PDF descargable, WhatsApp", good: true },
+    vet:       { text: "Verbal en consulta", sub: "Te lo llevas de memoria", good: false },
+  },
+  {
+    label:   "Productos específicos",
+    pawguide:  { text: "Incluidos en el plan", sub: "Con marca, dosis y dónde comprar", good: true },
+    vet:       { text: "Receta aparte",  sub: "Costo adicional de la receta", good: false },
+  },
+  {
+    label:   "Si es urgente",
+    pawguide:  { text: "Te avisamos exactamente", sub: "Señales de alarma claras", good: true },
+    vet:       { text: "Decides sin guía",  sub: "Urgencia = gasto inesperado", good: false },
+  },
+];
+
+function PriceComparison({ onStart }: { onStart: () => void }) {
+  return (
+    <section className="border-b py-24" style={{ borderColor: C.border, background: C.bgAmber }}>
+      <div className="max-w-5xl mx-auto px-6">
+        <FadeIn className="mb-14 text-center">
+          <span className="text-xs font-bold tracking-[0.2em] uppercase block mb-3" style={{ color: C.amber }}>Precio transparente</span>
+          <h2 className="text-3xl md:text-5xl font-['DM_Serif_Display',serif] mb-4 leading-tight" style={{ color: C.text }}>
+            La orientación que necesitas,<br />al precio que tiene sentido
+          </h2>
+          <p className="text-base max-w-md mx-auto" style={{ color: C.textMed }}>
+            No reemplazamos al veterinario — te decimos <strong>si necesitas ir</strong> y qué hacer mientras tanto.
+          </p>
+        </FadeIn>
+
+        {/* Table */}
+        <FadeIn delay={0.1}>
+          <div className="rounded-3xl overflow-hidden shadow-xl border" style={{ borderColor: C.border }}>
+            {/* Header */}
+            <div className="grid grid-cols-3 text-sm font-bold">
+              <div className="px-5 py-4" style={{ background: "white", color: C.textLight }}></div>
+              <div
+                className="px-5 py-4 text-center text-white"
+                style={{ background: C.primary }}
+              >
+                <span className="block text-base font-black tracking-tight">PawGuide</span>
+                <span className="text-xs font-medium opacity-80">Orientación veterinaria</span>
+              </div>
+              <div className="px-5 py-4 text-center" style={{ background: "#F4F4F2", color: C.textMed }}>
+                <span className="block text-base font-semibold" style={{ color: C.text }}>Consulta presencial</span>
+                <span className="text-xs opacity-70">Veterinaria tradicional</span>
+              </div>
+            </div>
+
+            {/* Rows */}
+            {COMPARISON_ROWS.map((row, i) => (
+              <div
+                key={row.label}
+                className="grid grid-cols-3 text-sm border-t"
+                style={{ borderColor: C.border, background: i % 2 === 0 ? "white" : "#FAFAF7" }}
+              >
+                {/* Label */}
+                <div className="px-5 py-4 font-semibold text-xs flex items-center" style={{ color: C.textMed }}>
+                  {row.label}
+                </div>
+
+                {/* PawGuide */}
+                <div className="px-5 py-4 text-center" style={{ background: i % 2 === 0 ? C.primaryPale + "55" : C.primaryPale + "33" }}>
+                  <span className="flex items-center justify-center gap-1.5 mb-0.5">
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0" style={{ color: C.primary }} />
+                    <span className="font-bold text-xs" style={{ color: C.text }}>{row.pawguide.text}</span>
+                  </span>
+                  <span className="text-[10px]" style={{ color: C.textLight }}>{row.pawguide.sub}</span>
+                </div>
+
+                {/* Vet */}
+                <div className="px-5 py-4 text-center" style={{ background: i % 2 === 0 ? "white" : "#F7F7F5" }}>
+                  <span className="flex items-center justify-center gap-1.5 mb-0.5">
+                    <span className="w-3.5 h-3.5 shrink-0 bg-rose-100 rounded-full flex items-center justify-center">
+                      <X className="w-2 h-2 text-rose-500" />
+                    </span>
+                    <span className="font-semibold text-xs" style={{ color: C.textMed }}>{row.vet.text}</span>
+                  </span>
+                  <span className="text-[10px]" style={{ color: C.textLight }}>{row.vet.sub}</span>
+                </div>
+              </div>
+            ))}
+
+            {/* Footer CTA row */}
+            <div className="grid grid-cols-3 border-t" style={{ borderColor: C.border }}>
+              <div className="px-5 py-5" style={{ background: "white" }}></div>
+              <div className="px-5 py-5 flex flex-col items-center gap-2" style={{ background: C.primaryPale }}>
+                <button
+                  onClick={onStart}
+                  className="w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  style={{ background: C.primary, boxShadow: "0 6px 20px rgba(74,155,95,0.35)" }}
+                >
+                  Empezar — gratis
+                </button>
+                <span className="text-[10px] font-semibold" style={{ color: C.textLight }}>Sin registro · Sin tarjeta</span>
+              </div>
+              <div className="px-5 py-5 flex items-center justify-center" style={{ background: "#F4F4F2" }}>
+                <span className="text-xs text-center" style={{ color: C.textLight }}>Agenda con semanas<br />de anticipación</span>
+              </div>
+            </div>
+          </div>
+        </FadeIn>
+
+        {/* Disclaimer */}
+        <FadeIn delay={0.2} className="mt-8 text-center">
+          <p className="text-xs max-w-lg mx-auto leading-relaxed" style={{ color: C.textLight }}>
+            PawGuide complementa — no reemplaza — la atención veterinaria presencial. Te indicamos cuándo sí necesitas ir y te ayudamos a llegar mejor informado.
+          </p>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
 /* ── Servicios extra mini ─────────────────────────────────── */
 const EXTRAS = [
   { icon: Sparkles, title: "Protocolo clínico especializado", body: "Nuestro sistema analiza síntomas comparándolos con miles de casos clínicos documentados en perros y gatos.", color: C.lavender, bg: C.lavPale },
@@ -851,6 +983,7 @@ export function Landing({ onStart }: LandingProps) {
       />
 
       <StatsBar />
+      <PriceComparison onStart={() => onStart()} />
       <ServiceExtras />
       <HowItWorks onStart={() => onStart()} />
       <ClinicDirectory onStart={() => onStart()} />
