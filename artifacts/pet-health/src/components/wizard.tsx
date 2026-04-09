@@ -812,6 +812,15 @@ export function Wizard() {
   const [petAge, setPetAge] = useState("");
   const [petMedication, setPetMedication] = useState("");
   const [priorHistory, setPriorHistory] = useState("");
+  const [userCountry, setUserCountry] = useState("XX");
+
+  // Detect country once on mount (same API as landing)
+  useEffect(() => {
+    fetch("https://ipapi.co/country/")
+      .then((r) => r.text())
+      .then((code) => { if (code?.length === 2) setUserCountry(code.trim().toUpperCase()); })
+      .catch(() => {});
+  }, []);
 
   // Save consultation to history when full plan is reached
   useEffect(() => {
@@ -868,7 +877,7 @@ export function Wizard() {
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(consultData),
+        body: JSON.stringify({ ...consultData, country: userCountry }),
       });
       if (res.ok) {
         const json = await res.json() as { diagnosis: Diagnosis };

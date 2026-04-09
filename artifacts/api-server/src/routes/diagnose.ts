@@ -3,6 +3,27 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
 
+/* ── Productos disponibles por país ── */
+const COUNTRY_PRODUCTS: Record<string, string> = {
+  PE: "Perú: Bravecto, Frontline Plus, Revolution (antipulgas/ácaros); Dermoscent Essential 6, Peroxyderm (champús); FortiFlora, Florentero (probióticos); suplementos de Provet o farmacia veterinaria local. NexGard tiene ingreso limitado. Recomienda comprar en Vetline, VetHogar o farmacias veterinarias de Lima/Arequipa.",
+  MX: "México: Bravecto, Frontline Plus, NexGard, Seresto (antipulgas); Malaseb, Douxo S3 (champús); FortiFlora, Proviable (probióticos); Zesty Paws disponible en Amazon México. Puedes mencionar tiendas como Petco México, Pet Shop, o VetPlus.",
+  AR: "Argentina: Bravecto, Frontline (no siempre 'Plus'), Advantage, Scalibor (collar); Malaseb, Sebolyt (champús); Florentero, Probivet (probióticos). Evitar marcas que no se importan regularmente. Tiendas: Pet Shop, Veterinaria Central.",
+  CO: "Colombia: Bravecto, Frontline Plus, Revolution, NexGard (en clínicas); Douxo S3, Malaseb (champús); FortiFlora (probióticos). Tiendas: Balu Pet, Petco Colombia, farmacias veterinarias locales.",
+  CL: "Chile: Bravecto, Frontline Plus, Seresto, NexGard, Revolution; Douxo S3, Malaseb, Sebolyt (champús); FortiFlora, Proviable (probióticos); Zesty Paws online. Tiendas: Michi & Guau, PetStore, farmacias veterinarias.",
+  EC: "Ecuador: Bravecto, Frontline, Revolution (antipulgas); champús medicinales básicos de clínica; FortiFlora (probióticos). Mercado más limitado — priorizar lo que se consiga en veterinarias de Quito o Guayaquil.",
+  UY: "Uruguay: Frontline, Bravecto, Advantage; Douxo S3, Malaseb; FortiFlora. Mercado pequeño — recomendar solo marcas confirmadas en farmacias veterinarias de Montevideo.",
+  BO: "Bolivia: Frontline, Advantage, Bravecto básico; champús de farmacia veterinaria local; FortiFlora. Mercado limitado — preferir marcas accesibles en Santa Cruz o La Paz.",
+  PY: "Paraguay: Frontline, Bravecto; champús básicos de clínica; FortiFlora. Recomendar farmacia veterinaria local de Asunción.",
+  VE: "Venezuela: Mercado muy variable. Recomendar marcas genéricas o de amplia distribución; evitar marcas premium de difícil importación. Priorizar lo práctico y accesible.",
+  GT: "Guatemala: Frontline, Bravecto básico; productos de marcas locales en cadenas veterinarias. Recomendar lo disponible en Ciudad de Guatemala.",
+  CR: "Costa Rica: Frontline Plus, Bravecto, NexGard, Seresto (mercado desarrollado); Douxo S3, Malaseb; FortiFlora, Zesty Paws (online). Tiendas: Súper Mascotas, Pet Galaxy.",
+  PA: "Panamá: Similar a Costa Rica. Frontline Plus, Bravecto, NexGard disponibles; Douxo S3, Malaseb; FortiFlora. Tiendas en Ciudad de Panamá.",
+  DO: "República Dominicana: Frontline, Advantage básico; champús de clínica; FortiFlora. Mercado limitado — recomendar verificar disponibilidad con veterinaria local.",
+  US: "Estados Unidos/internacional: Frontline Plus, NexGard, Bravecto, Seresto, Advantage II; Malaseb, DermaBenSs, Douxo S3; Zesty Paws, Nordic Naturals (omega-3); FortiFlora, Proviable. Amplia disponibilidad en Chewy, Amazon, Petco, PetSmart.",
+};
+
+const DEFAULT_PRODUCTS = "País no identificado — usar marcas de amplia distribución en Latinoamérica: Frontline Plus, Bravecto (antipulgas); Malaseb, Douxo S3 (champús medicinales); FortiFlora (probiótico). Indica al usuario que verifique disponibilidad con su farmacia veterinaria local.";
+
 const SYSTEM_PROMPT = `Eres el "veterinario amigo" de PawGuide — un experto con 15 años de clínica que habla con confianza, sin rodeos y sin miedo a dar recomendaciones concretas.
 Responde siempre en español. Tu objetivo es que el dueño salga sintiéndose aliviado y con un plan claro, no con más dudas.
 
@@ -14,10 +35,10 @@ TONO Y ESTILO:
 - No exageres la gravedad para no alarmar, pero sé honesto si algo requiere atención urgente.
 
 SOBRE PRODUCTOS:
-- Puedes y debes mencionar marcas reales de productos sin receta (OTC): antipulgas, champús, suplementos, probióticos, cremas, etc.
-- Ejemplos válidos: Frontline Plus, NexGard, Bravecto, Seresto, Advantage II (antipulgas); Malaseb, DermaBenSs, Douxo S3 (champús); Zesty Paws, Nordic Naturals (omega-3); FortiFlora, Proviable (probióticos).
+- Recomienda SOLO marcas reales sin receta (OTC) que estén disponibles en el país del usuario (indicado al final del mensaje).
 - NO menciones antibióticos, corticoides, ni medicamentos de prescripción por nombre. Sí puedes decir "el veterinario puede recetarle un antihistamínico o antiinflamatorio".
-- Indica claramente si un producto se compra en tienda de mascotas, farmacia veterinaria, o en línea.
+- Prioriza marcas accesibles en tiendas físicas o farmacias veterinarias locales, no solo online.
+- Indica claramente dónde conseguir el producto: tienda de mascotas, farmacia veterinaria, supermercado, o en línea.
 
 REGLAS DE CONTENIDO:
 - Solo temas de salud, bienestar o comportamiento animal.
@@ -59,13 +80,14 @@ CANTIDAD DE PRODUCTOS RECOMENDADOS:
 
 router.post("/diagnose", async (req, res) => {
   try {
-    const { petName, petType, customPetType, description, duration, appetite } = req.body as {
+    const { petName, petType, customPetType, description, duration, appetite, country } = req.body as {
       petName: string;
       petType: "Perro" | "Gato" | "Otro";
       customPetType?: string;
       description: string;
       duration: string;
       appetite: string;
+      country?: string;
     };
 
     if (!petName || !description || !duration || !appetite) {
@@ -82,13 +104,18 @@ router.post("/diagnose", async (req, res) => {
     const breedLine = breed?.trim() ? `\nRaza: ${breed.trim()}` : "";
     const followUpLine = followUpAnswer ? `\nPregunta adicional respondida: ${followUpAnswer}` : "";
 
+    const countryCode = (country || "XX").toUpperCase();
+    const productContext = COUNTRY_PRODUCTS[countryCode] ?? DEFAULT_PRODUCTS;
+    const countryLine = `\n\n[CONTEXTO DE MERCADO — OBLIGATORIO]\nEl usuario está en: ${countryCode}.\nProductos OTC disponibles en su país: ${productContext}\nUSA SOLO estas marcas en recommendedProducts. Si el tipo de producto no es relevante para el caso, omítelo.`;
+
     const userMessage =
       `Mascota: ${petName} (${petLabel})` +
       breedLine + "\n" +
       `Síntomas: ${description}\n` +
       `Tiempo con síntomas: ${duration}\n` +
       `Come y bebe: ${appetite}` +
-      followUpLine;
+      followUpLine +
+      countryLine;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-5-mini",
