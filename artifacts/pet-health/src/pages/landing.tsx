@@ -563,6 +563,24 @@ function Testimonials() {
 }
 
 /* ── Price comparison ───────────────────────────────────── */
+const COUNTRY_PRICES: Record<string, { flag: string; name: string; pawguide: string; pawguideSub: string; vet: string; vetSub: string }> = {
+  PE: { flag: "🇵🇪", name: "Perú",       pawguide: "S/ 7",         pawguideSub: "≈ USD 1.99 · por consulta",   vet: "S/ 80–150",           vetSub: "Consulta clínica Lima" },
+  MX: { flag: "🇲🇽", name: "México",     pawguide: "MXN 34",       pawguideSub: "≈ USD 1.99 · por consulta",   vet: "MXN 400–800",         vetSub: "Consulta veterinaria CDMX" },
+  CO: { flag: "🇨🇴", name: "Colombia",   pawguide: "COP 8.000",    pawguideSub: "≈ USD 1.99 · por consulta",   vet: "COP 90.000–150.000",  vetSub: "Consulta en Bogotá" },
+  CL: { flag: "🇨🇱", name: "Chile",      pawguide: "CLP 1.900",    pawguideSub: "≈ USD 1.99 · por consulta",   vet: "CLP 25.000–60.000",   vetSub: "Consulta en Santiago" },
+  AR: { flag: "🇦🇷", name: "Argentina",  pawguide: "ARS 1.800",    pawguideSub: "≈ USD 1.99 · por consulta",   vet: "ARS 8.000–20.000",    vetSub: "Consulta en Buenos Aires" },
+  EC: { flag: "🇪🇨", name: "Ecuador",    pawguide: "USD 1.99",     pawguideSub: "Pago en dólares",             vet: "USD 20–50",            vetSub: "Consulta veterinaria" },
+  BO: { flag: "🇧🇴", name: "Bolivia",    pawguide: "BOB 14",       pawguideSub: "≈ USD 1.99 · por consulta",   vet: "BOB 150–300",          vetSub: "Consulta veterinaria" },
+  UY: { flag: "🇺🇾", name: "Uruguay",    pawguide: "UYU 80",       pawguideSub: "≈ USD 1.99 · por consulta",   vet: "UYU 1.000–2.500",     vetSub: "Consulta en Montevideo" },
+  PY: { flag: "🇵🇾", name: "Paraguay",   pawguide: "PYG 15.000",   pawguideSub: "≈ USD 1.99 · por consulta",   vet: "PYG 100.000–200.000", vetSub: "Consulta veterinaria" },
+  VE: { flag: "🇻🇪", name: "Venezuela",  pawguide: "USD 1.99",     pawguideSub: "Pago en dólares",             vet: "USD 15–40",            vetSub: "Consulta veterinaria" },
+  BR: { flag: "🇧🇷", name: "Brasil",     pawguide: "BRL 10",       pawguideSub: "≈ USD 1.99 · por consulta",   vet: "BRL 120–250",          vetSub: "Consulta veterinária" },
+  PA: { flag: "🇵🇦", name: "Panamá",     pawguide: "USD 1.99",     pawguideSub: "Pago en dólares",             vet: "USD 25–60",            vetSub: "Consulta veterinaria" },
+  CR: { flag: "🇨🇷", name: "Costa Rica", pawguide: "CRC 1.050",    pawguideSub: "≈ USD 1.99 · por consulta",   vet: "CRC 15.000–35.000",   vetSub: "Consulta veterinaria" },
+  GT: { flag: "🇬🇹", name: "Guatemala",  pawguide: "GTQ 16",       pawguideSub: "≈ USD 1.99 · por consulta",   vet: "GTQ 200–500",          vetSub: "Consulta veterinaria" },
+};
+const DEFAULT_COUNTRY = { flag: "🌎", name: "Latinoamérica", pawguide: "USD 1.99", pawguideSub: "≈ S/7 · MXN 34 · COP 8,000", vet: "USD 20–50", vetSub: "≈ S/80 · MXN 400 · COP 90,000" };
+
 const COMPARISON_ROWS = [
   {
     label:   "Precio",
@@ -597,6 +615,25 @@ const COMPARISON_ROWS = [
 ];
 
 function PriceComparison({ onStart }: { onStart: () => void }) {
+  const [country, setCountry] = useState<typeof DEFAULT_COUNTRY>(DEFAULT_COUNTRY);
+  const [detected, setDetected] = useState(false);
+
+  useEffect(() => {
+    fetch("https://ipapi.co/country/")
+      .then(r => r.text())
+      .then(code => {
+        const c = COUNTRY_PRICES[code.trim().toUpperCase()];
+        if (c) { setCountry(c); setDetected(true); }
+      })
+      .catch(() => {});
+  }, []);
+
+  const rows = COMPARISON_ROWS.map((row, i) =>
+    i === 0
+      ? { ...row, pawguide: { ...row.pawguide, text: country.pawguide, sub: country.pawguideSub }, vet: { ...row.vet, text: country.vet, sub: country.vetSub } }
+      : row
+  );
+
   return (
     <section className="border-b py-24" style={{ borderColor: C.border, background: C.bgAmber }}>
       <div className="max-w-5xl mx-auto px-6">
@@ -608,6 +645,19 @@ function PriceComparison({ onStart }: { onStart: () => void }) {
           <p className="text-base max-w-md mx-auto" style={{ color: C.textMed }}>
             No reemplazamos al veterinario — te decimos <strong>si necesitas ir</strong> y qué hacer mientras tanto.
           </p>
+          {/* Country chip */}
+          <div className="mt-5 flex items-center justify-center gap-2">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all"
+              style={{ background: detected ? C.amberPale : "#F5F5F3", borderColor: detected ? C.amber + "60" : C.border, color: detected ? C.amber : C.textLight }}
+            >
+              <span className="text-sm">{country.flag}</span>
+              {detected ? `Precios para ${country.name}` : "Detectando tu ubicación…"}
+            </span>
+            {detected && (
+              <span className="text-[10px]" style={{ color: C.textLight }}>Precios estimados locales</span>
+            )}
+          </div>
         </FadeIn>
 
         {/* Table */}
@@ -630,7 +680,7 @@ function PriceComparison({ onStart }: { onStart: () => void }) {
             </div>
 
             {/* Rows */}
-            {COMPARISON_ROWS.map((row, i) => (
+            {rows.map((row, i) => (
               <div
                 key={row.label}
                 className="grid grid-cols-3 text-sm border-t"
