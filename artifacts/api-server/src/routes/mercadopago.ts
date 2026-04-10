@@ -35,11 +35,6 @@ router.post("/mercadopago/create-preference", async (req, res) => {
       installments: 1,
     },
     statement_descriptor: "PAWGUIDE",
-    back_urls: {
-      success: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/exitoso`,
-      failure: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/fallido`,
-      pending: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/pendiente`,
-    },
   };
 
   try {
