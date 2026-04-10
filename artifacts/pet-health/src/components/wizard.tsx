@@ -991,7 +991,7 @@ export function Wizard() {
       const res = await fetch("/api/mercadopago/create-preference", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ petName: data.petName }),
+        body: JSON.stringify({ petName: data.petName, plan: selectedPlan }),
       });
       const json = await res.json() as {
         error?: string;
@@ -999,15 +999,16 @@ export function Wizard() {
         initPoint?: string;
         sandboxInitPoint?: string;
         price?: number;
+        sandbox?: boolean;
       };
 
       if (json.error === "payment_not_configured") {
         // Demo mode — no credentials configured yet
         setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
-      } else if (json.sandboxInitPoint || json.initPoint) {
-        // Real MP payment
+      } else if (json.initPoint || json.sandboxInitPoint) {
+        // Real MP payment — backend already picks sandbox vs. prod URL
         if (json.price) setMpPrice(json.price);
-        window.open(json.sandboxInitPoint ?? json.initPoint, "_blank");
+        window.open(json.initPoint ?? json.sandboxInitPoint, "_blank");
         setIsProcessing(false);
         setMpPaymentOpen(true);
       } else {

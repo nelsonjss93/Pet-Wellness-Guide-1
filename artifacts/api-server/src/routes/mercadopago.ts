@@ -2,7 +2,11 @@ import { Router } from "express";
 
 const router = Router();
 
-const PRICE_USD = 1.99;
+const PLAN_PRICES: Record<string, { usd: number; label: string }> = {
+  single:  { usd: 1.99, label: "Consulta única" },
+  monthly: { usd: 4.99, label: "Plan Pro mensual" },
+  family:  { usd: 5.99, label: "Plan Hogar mensual" },
+};
 
 router.post("/mercadopago/create-preference", async (req, res) => {
   const accessToken = process.env.MP_ACCESS_TOKEN;
@@ -11,17 +15,19 @@ router.post("/mercadopago/create-preference", async (req, res) => {
     return res.status(503).json({ error: "payment_not_configured" });
   }
 
-  const { petName } = req.body as { petName?: string };
+  const { petName, plan } = req.body as { petName?: string; plan?: string };
+  const selectedPlan = PLAN_PRICES[plan ?? "single"] ?? PLAN_PRICES.single;
+  const isSandbox = accessToken.startsWith("TEST-") || accessToken.startsWith("APP_USR-TEST");
 
   const preference = {
     items: [
       {
-        id: "pawguide-plan-veterinario",
-        title: `Plan de salud para ${petName || "tu mascota"} — PawGuide`,
-        description: "Orientación veterinaria personalizada con plan completo de acción",
+        id: `pawguide-${plan ?? "single"}`,
+        title: `${selectedPlan.label} — PawGuide · ${petName || "tu mascota"}`,
+        description: "Orientación veterinaria personalizada con plan clínico completo",
         quantity: 1,
         currency_id: "USD",
-        unit_price: PRICE_USD,
+        unit_price: selectedPlan.usd,
       },
     ],
     payment_methods: {
@@ -29,6 +35,11 @@ router.post("/mercadopago/create-preference", async (req, res) => {
       installments: 1,
     },
     statement_descriptor: "PAWGUIDE",
+    back_urls: {
+      success: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/exitoso`,
+      failure: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/fallido`,
+      pending: `${process.env.APP_URL ?? "https://pawguide.replit.app"}/pago/pendiente`,
+    },
   };
 
   try {
@@ -56,9 +67,10 @@ router.post("/mercadopago/create-preference", async (req, res) => {
 
     return res.json({
       preferenceId: mpData.id,
-      initPoint: mpData.init_point,
+      initPoint: isSandbox ? mpData.sandbox_init_point : mpData.init_point,
       sandboxInitPoint: mpData.sandbox_init_point,
-      price: PRICE_USD,
+      price: selectedPlan.usd,
+      sandbox: isSandbox,
     });
   } catch (err) {
     console.error("MercadoPago fetch error:", err);
