@@ -987,12 +987,20 @@ export function Wizard() {
   /* ── Paywall unlock ── */
   const handleUnlock = async () => {
     setIsProcessing(true);
+    const demoFallback = () => setTimeout(() => { setIsProcessing(false); setStep(7); }, 1500);
     try {
       const res = await fetch("/api/mercadopago/create-preference", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ petName: data.petName, plan: selectedPlan }),
       });
+
+      if (!res.ok) {
+        // MP API error (e.g. sandbox policy restriction) → demo fallback
+        demoFallback();
+        return;
+      }
+
       const json = await res.json() as {
         error?: string;
         preferenceId?: string;
@@ -1002,22 +1010,18 @@ export function Wizard() {
         sandbox?: boolean;
       };
 
-      if (json.error === "payment_not_configured") {
-        // Demo mode — no credentials configured yet
-        setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
-      } else if (json.initPoint || json.sandboxInitPoint) {
-        // Real MP payment — backend already picks sandbox vs. prod URL
+      if (json.initPoint || json.sandboxInitPoint) {
+        // MP configured and working — open checkout
         if (json.price) setMpPrice(json.price);
         window.open(json.initPoint ?? json.sandboxInitPoint, "_blank");
         setIsProcessing(false);
         setMpPaymentOpen(true);
       } else {
-        // API error fallback
-        setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
+        // payment_not_configured or any other error → demo mode
+        demoFallback();
       }
     } catch {
-      // Network error fallback
-      setTimeout(() => { setIsProcessing(false); setStep(7); }, 1800);
+      demoFallback();
     }
   };
 
